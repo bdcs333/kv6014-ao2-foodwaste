@@ -6,7 +6,7 @@
     <h1>Sign In</h1>
 </header>
 
-<form action="" method="POST" class="AuthForm">
+<form action="/login" method="POST" class="AuthForm">
     <div class="AuthForm__field">
         <label for="email">Email</label>
         <input type="email" name="email" id="email" autocomplete="email" required />

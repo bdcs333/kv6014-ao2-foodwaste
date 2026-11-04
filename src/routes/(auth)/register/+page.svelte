@@ -6,7 +6,7 @@
     <h1>Create Account</h1>
 </header>
 
-<form action="" method="POST" class="AuthForm">
+<form action="/register" method="POST" class="AuthForm">
     <div class="split-layout">
         <div class="AuthForm__field">
             <label for="first-name">First Name</label>
@@ -33,5 +33,22 @@
         <input type="password" name="confirm-password" id="confirm-password" autocomplete="current-password" minlength="8" required />
     </div>
 
-    <button class="Button" data-variant="primary" type="submit">Create Account</button>
+    <button class="btn" data-variant="primary" type="submit">Create Account</button>
 </form>
+
+<style>
+    /* .btn {
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .btn:hover {
+        background-color: #0056b3;
+    } */
+
+    
+</style>
