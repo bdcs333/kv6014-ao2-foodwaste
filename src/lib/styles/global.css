@@ -1,0 +1,16 @@
+@layer global {
+    :root {
+        --color-primary: #21864b;
+        --color-background: #fff;
+        --color-text: #202820;
+        --color-border: #dce3dd;
+
+        --radius-md: 0.5rem;
+        --container-width: 1200px;
+    }
+
+    body {
+        background: var(--color-background);
+        color: var(--color-text);
+    }
+}
