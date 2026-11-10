@@ -1,0 +1,37 @@
+/* Reset CSS file to ensure consistent styling across browsers and devices. */
+
+@layer reset {
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	body {
+		margin: 0;
+		line-height: 1.5;
+		font-family: system-ui, sans-serif;
+	}
+
+	:where(button, input, textarea, select) {
+		font: inherit;
+	}
+
+	:where(button, label, select, summary, [role='button'], [role='option']) {
+		cursor: pointer;
+	}
+
+	:where(:focus-visible) {
+		outline: 2px solid currentColor;
+		outline-offset: 2px;
+	}
+
+	:where(img, svg, video, canvas, audio, iframe, embed, object) {
+		display: block;
+	}
+
+	:where(img, picture, svg, video) {
+		max-inline-size: 100%;
+		block-size: auto;
+	}
+}
