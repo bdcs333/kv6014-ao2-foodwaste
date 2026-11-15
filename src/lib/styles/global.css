@@ -1,16 +1,60 @@
 @layer global {
     :root {
-        --color-primary: #21864b;
-        --color-background: #fff;
-        --color-text: #202820;
-        --color-border: #dce3dd;
+        --colour-primary: #FFF4EC;
+        --colour-secondary: #EAD1C3;
+        --colour-green: #4F5D2F;
+        --colour-orange: #E27750;
+        --colour-red: #990B0F;
 
-        --radius-md: 0.5rem;
-        --container-width: 1200px;
+        --colour-text: #252525;
+        --colour-border: #d1d5db;
     }
 
     body {
-        background: var(--color-background);
-        color: var(--color-text);
+        background: var(--colour-primary);
+        color: var(--colour-text);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: 5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn[data-variant="primary"] {
+        background: var(--colour-green);
+        color: white;
+    }
+
+    .btn[data-variant="secondary"] {
+        background: transparent;
+        color: var(--colour-text);
+        border: 2px solid var(--colour-border);
+    }
+
+    .btn[data-variant="primary"]:hover {
+        background: #3D4924;
+    }
+
+    .btn[data-variant="secondary"]:hover {
+        background: var(--colour-red);
+        color: white;
+    }
+
+    .btn:focus-visible {
+        outline: 2px solid var(--colour-green);
+        outline-offset: 3px;
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
     }
 }

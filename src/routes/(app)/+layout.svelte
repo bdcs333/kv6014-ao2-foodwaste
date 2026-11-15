@@ -1,13 +1,17 @@
-<script>
-    import '$lib/styles/app.css';
-
-    let { children } = $props();
+<script lang="ts">
+	import '$lib/styles/app.css';
+	let { children } = $props();
 </script>
 
-<!-- <Header /> -->
+<header>
+	<nav>
+		<a href="/dashboard">Dashboard</a>
+		<a href="/inventory">Inventory</a>
+		<a href="/add-item">Add item</a>
+		<a href="/metrics">Metrics</a>
+	</nav>
+</header>
 
 <main class="AppLayout">
-    {@render children()}
+	{@render children()}
 </main>
-
-<!-- <Footer /> -->
