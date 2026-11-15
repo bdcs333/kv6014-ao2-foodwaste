@@ -242,7 +242,6 @@
         }
     }
     
-    /* Main two-column layout */
     .Dashboard__content {
         display: grid;
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -251,7 +250,6 @@
         margin-bottom: 1.5rem;
     }
     
-    /* Shared dashboard panels */
     .Dashboard__expiring,
     .Dashboard__quick-actions,
     .Dashboard__meals,
