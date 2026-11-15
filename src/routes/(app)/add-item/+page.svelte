@@ -1,238 +1,213 @@
 <script lang="ts">
-	import { searchProducts, saveItem } from '$lib/api/items';
-	import type { Product } from '$lib/types';
+	import { ArrowLeft, Plus } from 'lucide-svelte';
+	import { enhance } from '$app/forms';
+	import type { ActionData } from './$types';
 
-	// ---- Form state ----
-	let query = $state(''); // what's typed in the product search box
-	let results = $state<Product[]>([]); // search suggestions
-	let selected = $state<Product | null>(null); // the product the user picked
-	let quantity = $state<number | null>(null);
-	let expiryDate = $state(''); // 'YYYY-MM-DD'
+	let { form }: { form: ActionData } = $props();
 
-	// ---- UI state ----
-	let saving = $state(false);
-	let errorMessage = $state('');
-	let successMessage = $state('');
+	const categories = [
+		{ value: 'dairy', label: 'Dairy' },
+		{ value: 'vegetables', label: 'Vegetables' },
+		{ value: 'fruit', label: 'Fruit' },
+		{ value: 'meat', label: 'Meat & Poultry' },
+		{ value: 'seafood', label: 'Seafood' },
+		{ value: 'bakery', label: 'Bakery' },
+		{ value: 'beverages', label: 'Beverages' },
+		{ value: 'snacks', label: 'Snacks' },
+		{ value: 'other', label: 'Other' }
+	];
 
-	// Runs on every keystroke in the product box.
-	async function handleSearch() {
-		selected = null; // typing again means the old pick no longer applies
-		if (query.trim().length < 2) {
-			results = [];
-			return;
-		}
-		results = await searchProducts(query);
-	}
-
-	function pickProduct(product: Product) {
-		selected = product;
-		query = product.name;
-		results = [];
-	}
-
-	function resetForm() {
-		query = '';
-		results = [];
-		selected = null;
-		quantity = null;
-		expiryDate = '';
-	}
-
-	async function handleSubmit(event: SubmitEvent) {
-		event.preventDefault(); // stop the browser reloading the page
-		errorMessage = '';
-		successMessage = '';
-
-		if (!selected) {
-			errorMessage = 'Pick a product from the list.';
-			return;
-		}
-		if (!quantity || quantity < 1) {
-			errorMessage = 'Quantity must be at least 1.';
-			return;
-		}
-		if (!expiryDate) {
-			errorMessage = 'Choose an expiry date.';
-			return;
-		}
-
-		const product = selected; // keep a copy in case the user types while saving
-		saving = true;
-		try {
-			await saveItem({ productId: product.id, quantity, expiryDate });
-			successMessage = `${product.name} added.`;
-			resetForm();
-		} catch {
-			errorMessage = 'Could not save the item. Please try again.';
-		} finally {
-			saving = false;
-		}
-	}
+	const wasteGroups = [
+		{ value: 'recyclable', label: 'Recyclable' },
+		{ value: 'general', label: 'General waste' }
+	];
 </script>
 
-<main>
-	<a class="back" href="/">&larr; Back</a>
-	<h1>Add item</h1>
+<svelte:head>
+	<title>Add Item</title>
+</svelte:head>
 
-	<form onsubmit={handleSubmit}>
-		<div class="field">
+<main>
+
+	<a class="AddItem__back" href="/">
+		<ArrowLeft size={18} strokeWidth={2} />
+		<span>Back</span>
+	</a>
+	
+	<header>
+		<h1>Add Item</h1>
+	</header>
+
+	<form method="POST" class="AddItem__form" use:enhance>
+		<div class="AddItem__field">
 			<label for="product">Product</label>
 			<input
 				id="product"
-				type="search"
-				placeholder="Search product (e.g. milk)"
-				autocomplete="off"
-				bind:value={query}
-				oninput={handleSearch}
-			/>
-			{#if results.length > 0}
-				<ul class="results">
-					{#each results as product (product.id)}
-						<li>
-							<button type="button" onclick={() => pickProduct(product)}>
-								{product.name}
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</div>
-
-		<div class="field">
-			<label for="category">Category</label>
-			<input
-				id="category"
-				readonly
-				value={selected?.category ?? ''}
-				placeholder="Filled in after you pick a product"
+				name="product"
+				type="text"
+				placeholder="e.g. Milk"
+				required
 			/>
 		</div>
 
-		<div class="field">
-			<label for="waste-group">Waste group</label>
-			<input
-				id="waste-group"
-				readonly
-				value={selected?.wasteGroup ?? ''}
-				placeholder="Filled in after you pick a product"
-			/>
+		<div class="AddItem__field">
+			<label for="category">Food category</label>
+			<select id="category" name="category" required>
+				<option value="" disabled selected>
+					Select category
+				</option>
+
+				{#each categories as category}
+					<option value={category.value}>
+						{category.label}
+					</option>
+				{/each}
+			</select>
 		</div>
 
-		<div class="field">
+		<div class="AddItem__field">
+			<label for="wasteGroup">Waste group</label>
+			<select id="wasteGroup" name="wasteGroup" required>
+				<option value="" disabled selected>
+					Select waste group
+				</option>
+
+				{#each wasteGroups as group}
+					<option value={group.value}>
+						{group.label}
+					</option>
+				{/each}
+			</select>
+		</div>
+
+		<div class="AddItem__field">
 			<label for="quantity">Quantity</label>
-			<input id="quantity" type="number" min="1" placeholder="e.g. 1" bind:value={quantity} />
+			<input
+				id="quantity"
+				name="quantity"
+				type="number"
+				min="1"
+				step="1"
+				placeholder="e.g. 1"
+				required
+			/>
 		</div>
 
-		<div class="field">
-			<label for="expiry">Expiry date</label>
-			<input id="expiry" type="date" bind:value={expiryDate} />
+		<div class="AddItem__field">
+			<label for="expiryDate">Expiry date</label>
+			<input
+				id="expiryDate"
+				name="expiryDate"
+				type="date"
+				required
+			/>
 		</div>
 
-		{#if errorMessage}<p class="error">{errorMessage}</p>{/if}
-		{#if successMessage}<p class="success">{successMessage}</p>{/if}
+		{#if form?.received}
+			<p class="AddItem__success" role="status">
+				Form received successfully (not saved yet).
+			</p>
+		{/if}
 
-		<div class="actions">
-			<button type="submit" class="primary" disabled={saving}>
-				{saving ? 'Saving…' : 'Save item'}
+		<div class="AddItem__actions">
+			<button type="submit" class="btn" data-variant="primary">
+				<Plus size={18} />
+				Add item
 			</button>
-			<a href="/" class="secondary">Cancel</a>
+
+			<a href="/inventory" class="btn" data-variant="secondary">
+				Cancel
+			</a>
 		</div>
 	</form>
 </main>
 
 <style>
 	main {
-		max-width: 320px;
-		margin: 2rem 0 0 6rem;
-		font-family: system-ui, sans-serif;
+		width: 100%;
+		max-width: 1200px;
+		margin-inline: auto;
+		padding: 1.5rem 3rem;
 	}
-	.back {
+
+	.AddItem__form {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		width: 50%;
+	}
+
+	.AddItem__back {
+		display: inline-flex;
+		margin-bottom: 2rem;
+		align-items: center;
+		gap: 0.5rem;
 		font-size: 0.8rem;
-		color: #333;
+		color: var(--colour-text);
+
 	}
+
+	.AddItem__back:hover {
+		text-decoration: underline;
+	}
+
 	h1 {
 		margin: 0.5rem 0 1.5rem;
 	}
-	.field {
-		position: relative;
+
+
+	.AddItem__field {
 		display: flex;
 		flex-direction: column;
-		margin-bottom: 1rem;
+		gap: 0.4rem;
 	}
+
 	label {
 		font-size: 0.75rem;
 		font-weight: 600;
-		margin-bottom: 0.4rem;
 	}
-	input {
-		padding: 0.55rem 0.7rem;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-		font-size: 0.85rem;
-	}
-	input[readonly] {
-		background: #e2e2e2;
-		border-color: #e2e2e2;
-	}
-	.results {
-		position: absolute;
-		top: 100%;
-		left: 0;
-		right: 0;
-		z-index: 10;
-		margin: 2px 0 0;
-		padding: 0;
-		list-style: none;
-		background: white;
-		border: 1px solid #ccc;
-		border-radius: 4px;
-	}
-	.results button {
+
+	input,
+	select {
 		width: 100%;
-		padding: 0.5rem 0.7rem;
-		border: none;
-		background: none;
-		text-align: left;
-		cursor: pointer;
-	}
-	.results button:hover {
-		background: #f0f0f0;
-	}
-	.actions {
-		display: flex;
-		gap: 0.5rem;
-		margin-top: 1.5rem;
-	}
-	.primary,
-	.secondary {
-		flex: 1;
-		padding: 0.6rem;
+		padding: 0.55rem 0.7rem;
+		border: 1px solid var(--colour-border);
 		border-radius: 4px;
-		font-size: 0.8rem;
-		font-weight: 600;
-		text-align: center;
-		text-decoration: none;
-		cursor: pointer;
+		background: transparent;
+		color: var(--colour-text);
+		font-size: 0.85rem;
+		box-sizing: border-box;
 	}
-	.primary {
-		background: #444;
-		color: white;
-		border: 1px solid #444;
+
+	input:focus,
+	select:focus {
+		outline: 2px solid var(--colour-green);
+		outline-offset: 1px;
 	}
-	.primary:disabled {
-		opacity: 0.6;
+
+	.AddItem__actions {
+		display: flex;
+		gap: 0.75rem;
+		margin-top: 0.5rem;
 	}
-	.secondary {
-		background: white;
-		color: #222;
-		border: 1px solid #444;
+
+	.AddItem__actions :global(.btn) {
+		flex: 1;
+		margin-top: 1rem;
 	}
-	.error {
-		color: #b00020;
-		font-size: 0.8rem;
-	}
-	.success {
+
+	.AddItem__success {
 		color: #1b6e2d;
 		font-size: 0.8rem;
+	}
+
+	@media (max-width: 600px) {
+		main {
+			padding: 1.5rem 1rem;
+		}
+
+		.AddItem__form {
+			max-width: 100%;
+		}
 	}
 </style>
