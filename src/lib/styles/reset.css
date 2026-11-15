@@ -13,6 +13,12 @@
 		font-family: system-ui, sans-serif;
 	}
 
+	:where(ul, ol, menu) {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+
 	:where(button, input, textarea, select) {
 		font: inherit;
 	}
