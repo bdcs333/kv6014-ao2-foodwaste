@@ -1,5 +1,5 @@
-
 import { fail, redirect } from '@sveltejs/kit';
+import { z } from 'zod';
 import { loginSchema } from '$lib/schemas/auth';
 import type { Actions } from './$types';
 
@@ -7,14 +7,24 @@ export const actions: Actions = {
     default: async ({ request, locals }) => {
         const formData = await request.formData();
 
-        const result = loginSchema.safeParse({
-            email: formData.get('email'),
-            password: formData.get('password')
-        });
+        const values = {
+            email: String(formData.get('email') ?? ''),
+            password: String(formData.get('password') ?? '')
+        };
+
+        const result = loginSchema.safeParse(values);
 
         if (!result.success) {
+            const { fieldErrors } = z.flattenError(result.error);
+
             return fail(400, {
-                message: result.error.issues[0].message
+                errors: {
+                    email: fieldErrors.email?.[0],
+                    password: fieldErrors.password?.[0]
+                },
+                values: {
+                    email: values.email
+                }
             });
         }
 
@@ -27,7 +37,10 @@ export const actions: Actions = {
 
         if (error) {
             return fail(400, {
-                message: 'Invalid email or password.'
+                message: 'Invalid email or password.',
+                values: {
+                    email
+                }
             });
         }
 

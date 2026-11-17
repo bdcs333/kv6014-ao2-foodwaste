@@ -34,7 +34,7 @@
     }
 
     .btn[data-variant="secondary"] {
-        background: transparent;
+        background: white;
         color: var(--colour-text);
         border: 2px solid var(--colour-border);
     }
@@ -57,4 +57,58 @@
         opacity: 0.5;
         cursor: not-allowed;
     }
+
+    .split-layout {
+        display: flex;
+        gap: 2rem;
+    }
+
+    input:focus, select:focus{
+        outline: 2px solid var(--colour-green);
+        outline-offset: 2px;
+    }
+
+
+    /* Authentication */
+    .AuthCard__header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .AuthForm__field {
+        margin-bottom: 2rem;
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        input {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input.invalid {
+            border-color: var(--colour-red);
+            background-color: #fff5f5;
+        }
+
+        input.invalid:focus {
+            outline: 2px solid var(--colour-red);
+            outline-offset: 2px;
+        }
+    }
+
+    .AuthForm__error {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin: 0.5rem 0 0;
+        color: var(--colour-red);
+        font-size: 0.8rem;
+    }
+
 }

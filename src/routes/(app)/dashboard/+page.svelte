@@ -1,13 +1,16 @@
 <script lang="ts">
-    import { Plus, ChefHat, HeartHandshake, Trash2 } from 'lucide-svelte';
+    import { Plus, ChefHat, HeartHandshake, Trash2, CircleCheck } from 'lucide-svelte';
+    import {page} from '$app/state';
 
-    // Mock data (Supabase later)
+    const registered = $derived(page.url.searchParams.get('registered') === 'true');
+
     const user = {
         firstName: 'Lina'
     };
 
     const today = new Date();
 
+    // Mock data (Supabase later)
     const inventory = [
         {
             id: 1,
@@ -93,8 +96,6 @@
 
     <!-- Main dashboard content -->
     <div class="Dashboard__content">
-
-        <!-- Expiring items -->
         <section class="Dashboard__expiring">
             <header class="Dashboard__section-header">
                 <h2 id="expiring-heading">Expiring soon</h2>
@@ -203,7 +204,7 @@
         justify-content: space-between;
         margin-bottom: 2rem;
     }
-    
+
     .Dashboard__welcome {
         h1 {
             margin: 0 0 0.25rem;

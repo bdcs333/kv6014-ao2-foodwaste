@@ -16,11 +16,11 @@
         justify-content: center;
         align-items: center;
         min-height: 100vh;
-        background-color: #f5f5f5;
+        background-color: var(--colour-primary);
     }
 
     .AuthCard {
-        background-color: #fff;
+        background-color: var(--colour-secondary);
         padding: 2rem;
         border-radius: 0.5rem;
         box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);

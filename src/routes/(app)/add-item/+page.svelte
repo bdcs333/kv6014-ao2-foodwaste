@@ -29,7 +29,7 @@
 
 <main>
 
-	<a class="AddItem__back" href="/">
+	<a class="AddItem__back" href="/inventory">
 		<ArrowLeft size={18} strokeWidth={2} />
 		<span>Back</span>
 	</a>
@@ -177,6 +177,7 @@
 		color: var(--colour-text);
 		font-size: 0.85rem;
 		box-sizing: border-box;
+		background: white;
 	}
 
 	input:focus,

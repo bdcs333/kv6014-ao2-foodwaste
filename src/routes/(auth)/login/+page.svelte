@@ -1,3 +1,11 @@
+<script lang="ts">
+    import { enhance } from '$app/forms';
+    import { CircleAlert } from 'lucide-svelte';
+    import type { ActionData } from './$types';
+
+    let { form }: { form: ActionData } = $props();
+</script>
+
 <svelte:head>
     <title>Login</title>
 </svelte:head>
@@ -6,67 +14,80 @@
     <h1>Sign In</h1>
 </header>
 
-<form action="/login" method="POST" class="AuthForm">
+<form method="POST" class="AuthForm" use:enhance novalidate>
     <div class="AuthForm__field">
         <label for="email">Email</label>
-        <input type="email" name="email" id="email" autocomplete="email" required />
+        <input
+            type="email"
+            name="email"
+            id="email"
+            autocomplete="email"
+            value={form?.values?.email ?? ''}
+            class:invalid={!!form?.errors?.email}
+            required
+        />
+
+        {#if form?.errors?.email}
+            <p class="AuthForm__error">
+                <CircleAlert size={16} />
+                {form.errors.email}
+            </p>
+        {/if}
     </div>
+
     <div class="AuthForm__field">
         <label for="password">Password</label>
-        <input type="password" name="password" id="password" autocomplete="current-password" required />
+        <input
+            type="password"
+            name="password"
+            id="password"
+            autocomplete="current-password"
+            class:invalid={!!form?.errors?.password}
+            required
+        />
+
+        {#if form?.errors?.password}
+            <p class="AuthForm__error">
+                <CircleAlert size={16} />
+                {form.errors.password}
+            </p>
+        {/if}
     </div>
+
+    {#if form?.message}
+        <p class="AuthForm__error AuthForm__error--general">
+            <CircleAlert size={16} />
+            {form.message}
+        </p>
+    {/if}
+
     <div class="split-layout">
-        <button class="btn" data-variant="primary" type="submit">Sign In</button>
-        <button class="btn" data-variant="secondary" type="button">Register</button>
+        <button class="btn" data-variant="primary" type="submit">
+            Sign In
+        </button>
+
+        <a href="/register" class="btn" data-variant="secondary">
+            Register
+        </a>
     </div>
 </form>
 
 <style>
-    .btn {
-        background-color: #007bff;
-        color: #fff;
-        border: none;
-        padding: 10px 20px;
-        font-size: 16px;
-        cursor: pointer;
-        border-radius: .5rem;
-        width: 100%;
-    }
-
-    .btn:hover {
-        background-color: #0056b3;
-    }
-
     .AuthForm > .AuthForm__field {
         flex: 1;
         min-width: 0;
     }
 
-    .split-layout {
-        display: flex;
-        gap: 2rem;
-
+    .btn {
+        width: 100%;
     }
 
-    .AuthCard__header {
-        text-align: center;
-        margin-bottom: 2rem;
+    .btn[data-variant="secondary"]:hover {
+        background: var(--colour-primary);
+        color: black;
     }
 
-    .AuthForm__field {
-        margin-bottom: 2rem;
-
-        label {
-            display: block;
-            margin-bottom: 0.5rem;
-        }
-
-        input {
-            box-sizing: border-box;
-            width: 100%;
-            padding: 0.5rem;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
+    .AuthForm__error--general {
+        margin-bottom: 1rem;
     }
 </style>

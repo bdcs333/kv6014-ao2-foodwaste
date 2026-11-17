@@ -1,5 +1,5 @@
-
 import { fail, redirect } from '@sveltejs/kit';
+import { z } from 'zod';
 import { registerSchema } from '$lib/schemas/auth';
 import type { Actions } from './$types';
 
@@ -7,17 +7,32 @@ export const actions: Actions = {
     default: async ({ request, locals }) => {
         const formData = await request.formData();
 
-        const result = registerSchema.safeParse({
-            firstName: formData.get('first-name'),
-            lastName: formData.get('last-name'),
-            email: formData.get('email'),
-            password: formData.get('password'),
-            confirmPassword: formData.get('confirm-password')
-        });
+        const values = {
+            firstName: String(formData.get('first-name') ?? ''),
+            lastName: String(formData.get('last-name') ?? ''),
+            email: String(formData.get('email') ?? ''),
+            password: String(formData.get('password') ?? ''),
+            confirmPassword: String(formData.get('confirm-password') ?? '')
+        };
+
+        const result = registerSchema.safeParse(values);
 
         if (!result.success) {
+            const { fieldErrors } = z.flattenError(result.error);
+
             return fail(400, {
-                message: result.error.issues[0].message
+                errors: {
+                    firstName: fieldErrors.firstName?.[0],
+                    lastName: fieldErrors.lastName?.[0],
+                    email: fieldErrors.email?.[0],
+                    password: fieldErrors.password?.[0],
+                    confirmPassword: fieldErrors.confirmPassword?.[0]
+                },
+                values: {
+                    firstName: values.firstName,
+                    lastName: values.lastName,
+                    email: values.email
+                }
             });
         }
 
@@ -34,12 +49,31 @@ export const actions: Actions = {
             }
         });
 
+        // checks if user already exists or if there was another error during the sign-up process
         if (error) {
+            if (error.code === 'user_already_exists') {
+                return fail(400, {
+                    errors: {
+                        email: 'An account with this email already exists.'
+                    },
+                    values: {
+                        firstName,
+                        lastName,
+                        email
+                    }
+                });
+            }
+
             return fail(400, {
-                message: 'Unable to create account. Please try again.'
+                message: 'Unable to create account. Please try again.',
+                values: {
+                    firstName,
+                    lastName,
+                    email
+                }
             });
         }
-
+        
         if (data.session) {
             redirect(303, '/dashboard');
         }
