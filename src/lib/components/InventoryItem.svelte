@@ -7,7 +7,7 @@
     const statusLabels = {
         fresh: 'Fresh',
         expiring: 'Expiring soon',
-        expired: 'Expired'
+        expiring_today: 'Expiring today'
     };
 </script>
 
@@ -113,7 +113,7 @@
         color: white;
     }
 
-    .InventoryItem__status[data-status="expired"] {
+    .InventoryItem__status[data-status="expiring_today"] {
         background: var(--colour-red);
         color: white;
     }

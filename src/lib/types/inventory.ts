@@ -1,4 +1,4 @@
-export type FoodStatus = 'fresh' | 'expiring' | 'expired';
+export type FoodStatus = 'fresh' | 'expiring' | 'expiring_today';
 
 export type InventoryItem = {
     id: string;
