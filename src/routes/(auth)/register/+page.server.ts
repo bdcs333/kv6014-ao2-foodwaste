@@ -51,6 +51,12 @@ export const actions: Actions = {
 
         // checks if user already exists or if there was another error during the sign-up process
         if (error) {
+            console.error('Supabase registration error:', {
+                message: error.message,
+                code: error.code,
+                status: error.status
+            });
+
             if (error.code === 'user_already_exists') {
                 return fail(400, {
                     errors: {
