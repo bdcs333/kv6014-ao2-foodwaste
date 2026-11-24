@@ -248,11 +248,6 @@
 		margin-top: 1rem;
 	}
 
-	.AddItem__success {
-		color: #1b6e2d;
-		font-size: 0.8rem;
-	}
-
 	@media (max-width: 600px) {
 		main {
 			padding: 1.5rem 1rem;

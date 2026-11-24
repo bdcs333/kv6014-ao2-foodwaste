@@ -1,4 +1,4 @@
-export type FoodStatus = 'fresh' | 'expiring' | 'expiring_today';
+export type FoodStatus = 'fresh' | 'expiring' | 'expiring_today' | 'expired';
 
 export type ItemStatus = 'active' | 'consumed' | 'discarded';
 
