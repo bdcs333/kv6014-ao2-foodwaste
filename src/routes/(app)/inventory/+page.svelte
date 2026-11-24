@@ -10,7 +10,7 @@
             name: 'Spinach',
             category: 'Vegetables',
             expiryDate: '2026-11-12',
-            status: 'expired'
+            status: 'expiring_today'
         },
         {
             id: '2',
@@ -47,9 +47,10 @@
     let expiringItems = $derived(
         items.filter((item) => item.status === 'expiring').length
     );
-
-    let expiredItems = $derived(
-        items.filter((item) => item.status === 'expired').length
+    
+    // Expiring today
+    let expiringTodayItems = $derived(
+        items.filter((item) => item.status === 'expiring_today').length
     );
 
     let filteredItems = $derived(
@@ -106,8 +107,8 @@
             </div>
 
             <div class="Inventory__stat">
-                <dt>Expired</dt>
-                <dd>{expiredItems}</dd>
+                <dt>Expiring today</dt>
+                <dd>{expiringTodayItems}</dd>
             </div>
         </dl>
     </section>
@@ -130,7 +131,7 @@
                     <option value="all">All items</option>
                     <option value="fresh">Fresh</option>
                     <option value="expiring">Expiring soon</option>
-                    <option value="expired">Expired</option>
+                    <option value="expiring_today">Expiring today</option>
                 </select>
             </div>
         </div>

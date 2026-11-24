@@ -1,0 +1,277 @@
+<script lang="ts">
+    import { ArrowLeft, Milk, Recycle, Trash2, Pencil, CircleCheck } from 'lucide-svelte';
+
+    const item = {
+        id: '1',
+        name: 'Milk',
+        category: 'Dairy',
+        quantity: 1,
+        expiryDate: '2026-11-27',
+        daysRemaining: 3,
+        status: 'expiring',
+        wasteType: 'recyclable'
+    };
+</script>
+
+<svelte:head>
+    <title>{item.name} - Item Details</title>
+</svelte:head>
+
+<main class="Item">
+    <a class="Item__back" href="/inventory">
+        <ArrowLeft size={18} strokeWidth={2} />
+        <span>Back</span>
+    </a>
+
+    <header class="Item__header">
+        <div class="Item__icon">
+            <Milk size={32} />
+        </div>
+
+        <div class="Item__heading">
+            <h1>{item.name}</h1>
+            <p>{item.category}</p>
+
+            <span class="Item__status" data-status={item.status}>
+                Expiring soon
+            </span>
+        </div>
+    </header>
+
+    <section class="Item__details">
+        <h2>Item Details</h2>
+        <dl class="Item__information">
+            <div class="Item__field">
+                <dt>Quantity</dt>
+                <dd>{item.quantity}</dd>
+            </div>
+
+            <div class="Item__field">
+                <dt>Expiry Date</dt>
+                <dd>{item.expiryDate}</dd>
+            </div>
+
+            <div class="Item__field">
+                <dt>Days remaining</dt>
+                <dd>{item.daysRemaining} days</dd>
+            </div>
+
+            <div class="Item__field">
+                <dt>Food category</dt>
+                <dd>{item.category}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="Item__waste">
+        <div class="Item__waste-icon">
+            {#if item.wasteType === 'recyclable'}
+                <Recycle size={64} strokeWidth={1.5} />
+            {:else}
+                <Trash2 size={64} strokeWidth={1.5} />
+            {/if}
+        </div>
+
+
+        <div class="Item__waste-content">
+            <h2>Waste group</h2>
+
+            {#if item.wasteType === 'recyclable'}
+                <p>Recyclable</p>
+                <p>Packaging</p>
+                <p>Recycle the empty container where accepted.</p>
+            {:else}
+                <p>General waste</p>
+                <p>Packaging</p>
+                <p>Follow local waste disposal guidance.</p>
+            {/if}
+        </div>
+    </section>
+
+    <div class="Item__actions">
+        <button type="button" class="btn" data-variant="primary">
+            <CircleCheck size={18} />
+            Mark as Used
+        </button>
+
+        <button type="button" class="btn" data-variant="tertiary">
+            <Trash2 size={18} />
+            Mark as Discarded
+        </button>
+
+        <button type="button" class="btn" data-variant="tertiary">
+            <Pencil size={18} />
+            Edit Item
+        </button>
+
+        <button type="button" class="btn" data-variant="danger">
+            <Trash2 size={18} />
+            Delete Item
+        </button>
+    </div>
+</main>
+
+<style>
+    .Item {
+        max-width: 1200px;
+        margin-inline: auto;
+        padding: 2rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .Item__back {
+        display: flex;
+        align-items: center;
+        align-self: flex-start;
+        gap: 0.5rem;
+        color: inherit;
+    }
+
+    .Item__header {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+
+    .Item__icon {
+        display: grid;
+        place-items: center;
+        width: 180px;
+        aspect-ratio: 1;
+        flex-shrink: 0;
+        background-color: #e8cdbd;
+        border-radius: 0.75rem;
+    }
+
+    .Item__heading {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .Item__heading h1 {
+        font-size: 2rem;
+        margin: 0;
+    }
+
+    .Item__heading p {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .Item__status {
+        padding: 0.625rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+    }
+
+    .Item__status[data-status='expiring'] {
+        background-color: #df7955;
+        color: white;
+    }
+
+    .Item__details h2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .Item__information {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+        padding: 1.25rem;
+        background-color: #e8cdbd;
+        border-radius: 0.5rem;
+        margin: 0;
+    }
+
+    .Item__field {
+        background-color: white;
+        padding: 1rem 1.5rem;
+    }
+
+    .Item__field dt {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .Item__field dd {
+        margin: 0;
+    }
+
+    .Item__waste {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 1.5rem 1rem;
+        border-block: 1px solid currentColor;
+    }
+
+    .Item__waste-icon {
+        display: grid;
+        place-items: center;
+        min-width: 100px;
+    }
+
+    .Item__waste-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.375rem;
+    }
+
+    .Item__waste-content h2,
+    .Item__waste-content p {
+        margin: 0;
+    }
+
+    .Item__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        width: 100%
+    }
+
+    .Item__actions .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        flex: 1;
+    }
+
+    @media (max-width: 600px) {
+        .Item {
+            padding: 1rem;
+        }
+
+        .Item__header {
+            gap: 1rem;
+        }
+
+        .Item__icon {
+            width: 100px;
+        }
+
+        .Item__information {
+            grid-template-columns: 1fr;
+        }
+
+        .Item__waste {
+            gap: 1rem;
+        }
+
+        .Item__waste-icon {
+            min-width: 60px;
+        }
+
+        .Item__actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+    }
+
+</style>

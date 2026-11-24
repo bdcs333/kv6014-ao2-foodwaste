@@ -34,7 +34,7 @@
             id: 4,
             name: 'Chicken',
             expiryDate: '2026-11-12',
-            status: 'expired'
+            status: 'expiring_today'
         }
     ];
 
@@ -44,8 +44,8 @@
         (item) => item.status === 'expiring'
     );
 
-    const expiredItems = inventory.filter(
-        (item) => item.status === 'expired'
+    const expiringToday = inventory.filter(
+        (item) => item.status === 'expiring_today'
     ).length;
 </script>
 
@@ -88,8 +88,8 @@
             </div>
 
             <div class="Dashboard__stat">
-                <dt>Expired</dt>
-                <dd>{expiredItems}</dd>
+                <dt>Expiring today</dt>
+                <dd>{expiringToday}</dd>
             </div>
         </dl>
     </section>

@@ -48,6 +48,28 @@
         color: white;
     }
 
+    .btn[data-variant='tertiary'] {
+        background: white;
+        color: var(--colour-text);
+        border: 2px solid var(--colour-border);
+    }
+
+    .btn[data-variant='tertiary']:hover {
+        background: grey;
+        color: white;
+    }
+
+    .btn[data-variant="danger"] {
+        background: transparent;
+        border: 2px solid var(--colour-red);
+        color: var(--colour-red);
+    }
+
+    .btn[data-variant="danger"]:hover {
+        background: var(--colour-red);
+        color: white;
+    }
+
     .btn:focus-visible {
         outline: 2px solid var(--colour-green);
         outline-offset: 3px;
