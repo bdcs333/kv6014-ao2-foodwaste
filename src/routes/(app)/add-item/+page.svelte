@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ArrowLeft, Plus } from 'lucide-svelte';
+	import { ArrowLeft, Plus, CircleAlert } from 'lucide-svelte';
 	import { enhance } from '$app/forms';
 	import type { ActionData } from './$types';
 
@@ -38,7 +38,8 @@
 		<h1>Add Item</h1>
 	</header>
 
-	<form method="POST" class="AddItem__form" use:enhance>
+
+	<form method="POST" class="AddItem__form" use:enhance novalidate>
 		<div class="AddItem__field">
 			<label for="product">Product</label>
 			<input
@@ -46,14 +47,27 @@
 				name="product"
 				type="text"
 				placeholder="e.g. Milk"
+				value={form?.values?.product ?? ''}
 				required
 			/>
+
+			{#if form?.errors?.product}
+				<p class="error">
+					<CircleAlert size={16} />
+					{form.errors.product[0]}
+				</p>
+			{/if}
 		</div>
 
 		<div class="AddItem__field">
 			<label for="category">Food category</label>
-			<select id="category" name="category" required>
-				<option value="" disabled selected>
+			<select
+				id="category"
+				name="category"
+				value={form?.values?.category ?? ''}
+				required
+			>
+				<option value="" disabled>
 					Select category
 				</option>
 
@@ -63,12 +77,24 @@
 					</option>
 				{/each}
 			</select>
+
+			{#if form?.errors?.category}
+				<p class="error">
+					<CircleAlert size={16} />
+					{form.errors.category[0]}
+				</p>
+			{/if}
 		</div>
 
 		<div class="AddItem__field">
 			<label for="wasteGroup">Waste group</label>
-			<select id="wasteGroup" name="wasteGroup" required>
-				<option value="" disabled selected>
+			<select
+				id="wasteGroup"
+				name="wasteGroup"
+				value={form?.values?.wasteGroup ?? ''}
+				required
+			>
+				<option value="" disabled>
 					Select waste group
 				</option>
 
@@ -78,6 +104,13 @@
 					</option>
 				{/each}
 			</select>
+
+			{#if form?.errors?.wasteGroup}
+				<p class="error">
+					<CircleAlert size={16} />
+					{form.errors.wasteGroup[0]}
+				</p>
+			{/if}
 		</div>
 
 		<div class="AddItem__field">
@@ -89,8 +122,16 @@
 				min="1"
 				step="1"
 				placeholder="e.g. 1"
+				value={form?.values?.quantity ?? ''}
 				required
 			/>
+
+			{#if form?.errors?.quantity}
+				<p class="error">
+					<CircleAlert size={16} />
+					{form.errors.quantity[0]}
+				</p>
+			{/if}
 		</div>
 
 		<div class="AddItem__field">
@@ -99,13 +140,22 @@
 				id="expiryDate"
 				name="expiryDate"
 				type="date"
+				value={form?.values?.expiryDate ?? ''}
 				required
 			/>
+
+			{#if form?.errors?.expiryDate}
+				<p class="error">
+					<CircleAlert size={16} />
+					{form.errors.expiryDate[0]}
+				</p>
+			{/if}
 		</div>
 
-		{#if form?.received}
-			<p class="AddItem__success" role="status">
-				Form received successfully (not saved yet).
+		{#if form?.message}
+			<p class="error" role="alert">
+				<CircleAlert size={16} />
+				{form.message}
 			</p>
 		{/if}
 
@@ -120,6 +170,7 @@
 			</a>
 		</div>
 	</form>
+
 </main>
 
 <style>

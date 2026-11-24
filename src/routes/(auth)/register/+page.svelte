@@ -29,7 +29,7 @@
             />
 
             {#if form?.errors?.firstName}
-                <p class="AuthForm__error">
+                <p class="error">
                     <CircleAlert size={16} />
                     {form.errors.firstName}
                 </p>
@@ -48,7 +48,7 @@
             />
 
             {#if form?.errors?.lastName}
-                <p class="AuthForm__error">
+                <p class="error">
                     <CircleAlert size={16} />
                     {form.errors.lastName}
                 </p>
@@ -69,7 +69,7 @@
         />
 
         {#if form?.errors?.email}
-            <p class="AuthForm__error">
+            <p class="error">
                 <CircleAlert size={16} />
                 {form.errors.email}
             </p>
@@ -89,7 +89,7 @@
         />
 
         {#if form?.errors?.password}
-            <p class="AuthForm__error">
+            <p class="error">
                 <CircleAlert size={16} />
                 {form.errors.password}
             </p>
@@ -109,7 +109,7 @@
         />
         
         {#if form?.errors?.confirmPassword}
-            <p class="AuthForm__error">
+            <p class="error">
                 <CircleAlert size={16} />
                 {form.errors.confirmPassword}
             </p>
@@ -117,7 +117,7 @@
     </div>
 
     {#if form?.message}
-        <p class={form.success ? 'AuthForm__success' : 'AuthForm__error'}>
+        <p class={form.success ? 'AuthForm__success' : 'error'}>
             {#if !form.success}
                 <CircleAlert size={16} />
             {/if}
