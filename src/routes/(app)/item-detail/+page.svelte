@@ -232,6 +232,7 @@
         display: flex;
         flex-wrap: wrap;
         gap: 1rem;
+        width: 100%
     }
 
     .Item__actions .btn {
@@ -239,6 +240,7 @@
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
+        flex: 1;
     }
 
     @media (max-width: 600px) {

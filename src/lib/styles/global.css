@@ -55,7 +55,7 @@
     }
 
     .btn[data-variant='tertiary']:hover {
-        background: var(--colour-green);
+        background: grey;
         color: white;
     }
 
