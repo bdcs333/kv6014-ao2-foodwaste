@@ -1,39 +1,12 @@
-
 <script lang="ts">
     import InventoryItem from '$lib/components/InventoryItem.svelte';
     import type { InventoryItem as FoodItem, FoodStatus } from '$lib/types/inventory';
+	import { Funnel } from 'lucide-svelte';
+    import type { PageData } from './types';
+	import { FunctionsError } from '@supabase/supabase-js';
 
-    // sample data, later supabase but the same attributes will be used for the table
-    const items: FoodItem[] = [
-        {
-            id: '1',
-            name: 'Spinach',
-            category: 'Vegetables',
-            expiryDate: '2026-11-12',
-            status: 'expiring_today'
-        },
-        {
-            id: '2',
-            name: 'Milk',
-            category: 'Dairy',
-            expiryDate: '2026-11-16',
-            status: 'expiring'
-        },
-        {
-            id: '3',
-            name: 'Apples',
-            category: 'Fruit',
-            expiryDate: '2026-11-25',
-            status: 'fresh'
-        },
-        {
-            id: '4',
-            name: 'Chicken Breast',
-            category: 'Meat & Poultry',
-            expiryDate: '2026-11-20',
-            status: 'fresh'
-        }
-    ];
+    let { data }: {data: PageData } = $props();
+    let items = $derived(data.items);
 
     let search = $state('');
     let statusFilter = $state<'all' | FoodStatus>('all');
@@ -127,12 +100,17 @@
 
             <div class="Inventory__filter">
                 <label for="inventory-filter">Filter by status</label>
-                <select id="inventory-filter" bind:value={statusFilter}>
-                    <option value="all">All items</option>
-                    <option value="fresh">Fresh</option>
-                    <option value="expiring">Expiring soon</option>
-                    <option value="expiring_today">Expiring today</option>
-                </select>
+                <div class="Inventory__select">
+                    <div>
+                        <Funnel size={16}/>
+                    </div>
+                    <select id="inventory-filter" bind:value={statusFilter}>
+                        <option value="all">All items</option>
+                        <option value="fresh">Fresh</option>
+                        <option value="expiring">Expiring soon</option>
+                        <option value="expiring_today">Expiring today</option>
+                    </select>
+                </div>
             </div>
         </div>
 
@@ -250,6 +228,22 @@
         padding: 2rem;
         text-align: center;
         color: #666;
+    }
+
+    .Inventory__select {
+    position: relative;
+    }
+
+    .Inventory__select div {
+        position: absolute;
+        top: 50%;
+        left: 0.75rem;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    .Inventory__select select {
+        padding-left: 2.25rem;
     }
 
     @media (max-width: 768px) {
