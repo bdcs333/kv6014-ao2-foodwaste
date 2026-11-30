@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { foodItemSchema } from '$lib/schemas/inventory';
+import { foodItemSchema } from '$lib/inventory/schema';
 import type { Actions } from './$types';
 
 export const actions: Actions = {

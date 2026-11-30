@@ -1,9 +1,8 @@
 <script lang="ts">
     import InventoryItem from '$lib/components/InventoryItem.svelte';
-    import type { InventoryItem as FoodItem, FoodStatus } from '$lib/types/inventory';
+    import type { InventoryItem as FoodItem, FoodStatus } from '$lib/inventory/types';
 	import { Funnel } from 'lucide-svelte';
     import type { PageData } from './types';
-	import { FunctionsError } from '@supabase/supabase-js';
 
     let { data }: {data: PageData } = $props();
     let items = $derived(data.items);
@@ -11,7 +10,9 @@
     let search = $state('');
     let statusFilter = $state<'all' | FoodStatus>('all');
 
-    let totalItems = $derived(items.length);
+    let totalItems = $derived(
+        items.filter((item) => item.status != 'expired').length
+    );
 
     let freshItems = $derived(
         items.filter((item) => item.status === 'fresh').length
@@ -40,9 +41,12 @@
     );
 
     let sortedFilteredItems = $derived(
-        [...filteredItems].sort((a, b) =>
-            a.expiryDate.localeCompare(b.expiryDate)
-        )
+        [...filteredItems].sort((a, b) => {
+            if (a.status === 'expired' && b.status !== 'expired') return 1; // item a will be placed after b if a is expired
+            if (a.status !== 'expired' && b.status === 'expired') return -1; // item a stays before b if b is expired
+
+            return a.expiryDate.localeCompare(b.expiryDate);
+        })
     );
 </script>
 

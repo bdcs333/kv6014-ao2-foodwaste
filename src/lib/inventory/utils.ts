@@ -1,6 +1,7 @@
-import type { FoodStatus } from '$lib/types/inventory';
+import type { FoodStatus } from '$lib/inventory/types';
 
 export function getDaysRemaining(expiryDate: string): number {
+    // calculates the remaining dates for food items until expiry
     const today = new Date();
 
     const todayDate = Date.UTC(

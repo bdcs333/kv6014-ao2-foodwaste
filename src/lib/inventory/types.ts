@@ -1,3 +1,4 @@
+// union types (restricts a value to one of the specified types)
 export type FoodStatus = 'fresh' | 'expiring' | 'expiring_today' | 'expired';
 
 export type ItemStatus = 'active' | 'consumed' | 'discarded';
@@ -14,3 +15,8 @@ export type InventoryItem = {
     itemStatus: ItemStatus;
     wasteType: WasteType;
 };
+
+// let food: FoodStatus;
+// food = 'expired';        //valid
+// food = 'expiring_today'; // valid
+// food = 'fuahfuah';       // error

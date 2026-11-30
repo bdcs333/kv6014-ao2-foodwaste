@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { InventoryItem } from '$lib/types/inventory';
+    import type { InventoryItem } from '$lib/inventory/types';
     import { ChevronRight } from 'lucide-svelte';
 
     let { item }: { item: InventoryItem } = $props();
@@ -13,7 +13,7 @@
 </script>
 
 <li class="InventoryItem">
-    <a href={`/inventory/${item.id}/edit`} class="InventoryItem__link">
+    <a href={`/inventory/${item.id}`} class="InventoryItem__link">
         <div class="InventoryItem__details">
             <h3 class="InventoryItem__name">{item.name}</h3>
 
@@ -33,12 +33,9 @@
             </p>
         </div>
 
-        <span class="InventoryItem__status" data-status={item.status}>
+        <span class="status" data-status={item.status}>
             {statusLabels[item.status]}
         </span>
-
-
-            
         
         <ChevronRight size={18} />
     </a>
@@ -56,13 +53,10 @@
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-
         padding: 1rem;
         border-radius: inherit;
-
         color: var(--colour-text);
         text-decoration: none;
-
         transition: background-color 0.2s ease;
     }
 
@@ -93,35 +87,6 @@
 
     .InventoryItem__category {
         color: #666;
-    }
-
-    .InventoryItem__status {
-        min-width: 100px;
-        padding: 0.4rem 0.75rem;
-        border-radius: 4px;
-        text-align: center;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-
-    .InventoryItem__status[data-status="fresh"] {
-        background: var(--colour-green);
-        color: white;
-    }
-
-    .InventoryItem__status[data-status="expiring"] {
-        background: var(--colour-orange);
-        color: white;
-    }
-
-    .InventoryItem__status[data-status="expiring_today"] {
-        background: var(--colour-red);
-        color: white;
-    }
-
-    .InventoryItem__status[data-status="expired"] {
-        background: var(--colour-red);
-        color: white;
     }
 
     @media (max-width: 480px) {

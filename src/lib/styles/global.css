@@ -133,4 +133,32 @@
         font-size: 0.8rem;
     }
 
+    .status {
+        min-width: 100px;
+        padding: 0.4rem 0.75rem;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+
+        &[data-status="fresh"] {
+            background: var(--colour-green);
+            color: white;
+        }
+
+        &[data-status="expiring"] {
+            background: var(--colour-orange);
+            color: white;
+        }
+
+        &[data-status="expiring_today"] {
+            background: var(--colour-red);
+            color: white;
+        }
+
+        &[data-status="expired"] {
+            background: var(--colour-red);
+            color: white;
+        }
+    }
 }

@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
-import { getFoodStatus } from '$lib/utils/inventory';
+import { getFoodStatus } from '$lib/inventory/utils';
 import type { PageServerLoad } from './$types';
-import type { InventoryItem } from '$lib/types/inventory';
+import type { InventoryItem } from '$lib/inventory/types';
 
 export const load: PageServerLoad = async ({ locals }) => {
     const { data: { user }, error: authError } =
