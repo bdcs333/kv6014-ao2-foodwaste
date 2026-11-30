@@ -28,7 +28,7 @@
         />
 
         {#if form?.errors?.email}
-            <p class="AuthForm__error">
+            <p class="error">
                 <CircleAlert size={16} />
                 {form.errors.email}
             </p>
@@ -47,7 +47,7 @@
         />
 
         {#if form?.errors?.password}
-            <p class="AuthForm__error">
+            <p class="error">
                 <CircleAlert size={16} />
                 {form.errors.password}
             </p>
@@ -55,7 +55,7 @@
     </div>
 
     {#if form?.message}
-        <p class="AuthForm__error AuthForm__error--general">
+        <p class="error error--general">
             <CircleAlert size={16} />
             {form.message}
         </p>
@@ -87,7 +87,7 @@
         color: black;
     }
 
-    .AuthForm__error--general {
+    .error--general {
         margin-bottom: 1rem;
     }
 </style>

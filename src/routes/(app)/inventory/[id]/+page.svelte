@@ -1,16 +1,19 @@
 <script lang="ts">
-    import { ArrowLeft, Milk, Recycle, Trash2, Pencil, CircleCheck } from 'lucide-svelte';
+    import { ArrowLeft, Recycle, Trash2, Pencil, CircleCheck } from 'lucide-svelte';
+    import { categoryIcons, statusLabels } from '$lib/inventory/constants'
+	import type { PageData } from './$types';
 
-    const item = {
-        id: '1',
-        name: 'Milk',
-        category: 'Dairy',
-        quantity: 1,
-        expiryDate: '2026-11-27',
-        daysRemaining: 3,
-        status: 'expiring',
-        wasteType: 'recyclable'
-    };
+    let { data }: {data: PageData } = $props();
+
+    let item = $derived(data.item);
+    let daysRemaining = $derived(data.daysRemaining);
+
+    // type CategoryIconsType = typeof categoryIcons;
+    // type Category = keyof categoryIconsType; =>
+    // ype Category = keyof typeof categoryIcons;
+
+    // e.g. item.category returns returns categoryIcons['dairy']
+    let CategoryIcon = $derived(categoryIcons[item.category as keyof typeof categoryIcons]);
 </script>
 
 <svelte:head>
@@ -25,15 +28,15 @@
 
     <header class="Item__header">
         <div class="Item__icon">
-            <Milk size={32} />
+            <CategoryIcon size={64} strokeWidth={1.5} />
         </div>
 
         <div class="Item__heading">
             <h1>{item.name}</h1>
             <p>{item.category}</p>
 
-            <span class="Item__status" data-status={item.status}>
-                Expiring soon
+            <span class="status" data-status={item.status}>
+                {statusLabels[item.status]}
             </span>
         </div>
     </header>
@@ -53,7 +56,14 @@
 
             <div class="Item__field">
                 <dt>Days remaining</dt>
-                <dd>{item.daysRemaining} days</dd>
+                <dd>
+                    {#if daysRemaining <= 0}
+                        Expired
+                    {:else}
+                        {daysRemaining}
+                        {daysRemaining === 1 ? 'day' : 'days'}
+                    {/if}
+                </dd>
             </div>
 
             <div class="Item__field">
@@ -99,10 +109,10 @@
             Mark as Discarded
         </button>
 
-        <button type="button" class="btn" data-variant="tertiary">
+        <a href={`/inventory/${item.id}/edit`} class="btn" data-variant="tertiary">
             <Pencil size={18} />
             Edit Item
-        </button>
+        </a>
 
         <button type="button" class="btn" data-variant="danger">
             <Trash2 size={18} />
@@ -161,17 +171,7 @@
         font-size: 1.125rem;
         font-weight: 600;
         margin: 0;
-    }
-
-    .Item__status {
-        padding: 0.625rem 1.5rem;
-        border-radius: 0.75rem;
-        font-weight: 600;
-    }
-
-    .Item__status[data-status='expiring'] {
-        background-color: #df7955;
-        color: white;
+        text-transform: capitalize;
     }
 
     .Item__details h2 {
@@ -201,6 +201,7 @@
 
     .Item__field dd {
         margin: 0;
+        text-transform: capitalize;
     }
 
     .Item__waste {
