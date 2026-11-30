@@ -2,10 +2,10 @@
 	import '$lib/styles/app.css';
     import Header from '$lib/components/Header.svelte';
 
-	let { children } = $props();
+	let { data, children } = $props();
 </script>
 
-<Header />
+<Header firstName={data.firstName}/>
 
 <main class="AppLayout">
 	{@render children()}

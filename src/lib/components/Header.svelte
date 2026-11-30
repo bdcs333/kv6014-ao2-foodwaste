@@ -2,7 +2,8 @@
     import { page } from '$app/state';
     import { UserRound } from 'lucide-svelte';
 
-    let { firstName = 'Lina' }: { firstName?: string } = $props();
+    let { firstName }: { firstName: string } = $props();
+    // let { firstName = 'Lina' }: { firstName?: string } = $props();
 
     const navItems = [
         { label: 'Dashboard', href: '/dashboard' },
