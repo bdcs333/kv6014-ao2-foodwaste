@@ -1,6 +1,6 @@
 <script lang="ts">
     import { ArrowLeft, Recycle, Trash2, Pencil, CircleCheck } from 'lucide-svelte';
-    import { categoryIcons, statusLabels } from '$lib/inventory/constants'
+    import { categoryIcons, categoryLabels, statusLabels } from '$lib/inventory/constants'
 	import type { PageData } from './$types';
 
     let { data }: {data: PageData } = $props();
@@ -14,6 +14,7 @@
 
     // e.g. item.category returns returns categoryIcons['dairy']
     let CategoryIcon = $derived(categoryIcons[item.category as keyof typeof categoryIcons]);
+    let categoryLabel = $derived(categoryLabels[item.category as keyof typeof categoryLabels])
 </script>
 
 <svelte:head>
@@ -33,7 +34,7 @@
 
         <div class="Item__heading">
             <h1>{item.name}</h1>
-            <p>{item.category}</p>
+            <p>{categoryLabel}</p>
 
             <span class="status" data-status={item.status}>
                 {statusLabels[item.status]}
@@ -68,7 +69,7 @@
 
             <div class="Item__field">
                 <dt>Food category</dt>
-                <dd>{item.category}</dd>
+                <dd>{categoryLabel}</dd>
             </div>
         </dl>
     </section>
@@ -171,7 +172,6 @@
         font-size: 1.125rem;
         font-weight: 600;
         margin: 0;
-        text-transform: capitalize;
     }
 
     .Item__details h2 {
@@ -201,7 +201,6 @@
 
     .Item__field dd {
         margin: 0;
-        text-transform: capitalize;
     }
 
     .Item__waste {

@@ -13,6 +13,18 @@ export const categoryIcons = {
     other: Utensils
 };
 
+export const categoryLabels = {
+    dairy: 'Dairy',
+    vegetables: 'Vegetables',
+    fruit: 'Fruit',
+    meat: 'Meat & Poultry',
+    seafood: 'Seafood',
+    bakery: 'Bakery',
+    beverages: 'Beverages',
+    snacks: 'Snacks',
+    other: 'Other'
+}
+
 export const statusLabels: Record<FoodStatus, string> = {
     fresh: 'Fresh',
     expiring: 'Expiring soon',
