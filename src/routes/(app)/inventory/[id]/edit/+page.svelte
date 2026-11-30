@@ -1,53 +1,39 @@
 <script lang="ts">
 	import { ArrowLeft, Plus, CircleAlert } from 'lucide-svelte';
+    import { categoryLabels, wasteLabels } from '$lib/inventory/constants'
 	import { enhance } from '$app/forms';
-	import type { ActionData } from './$types';
+	import type { PageProps } from '../$types';
 
-	let { form }: { form: ActionData } = $props();
+    let { data, form }: PageProps = $props();
 
-	const categories = [
-		{ value: 'dairy', label: 'Dairy' },
-		{ value: 'vegetables', label: 'Vegetables' },
-		{ value: 'fruit', label: 'Fruit' },
-		{ value: 'meat', label: 'Meat & Poultry' },
-		{ value: 'seafood', label: 'Seafood' },
-		{ value: 'bakery', label: 'Bakery' },
-		{ value: 'beverages', label: 'Beverages' },
-		{ value: 'snacks', label: 'Snacks' },
-		{ value: 'other', label: 'Other' }
-	];
-
-	const wasteGroups = [
-		{ value: 'recyclable', label: 'Recyclable' },
-		{ value: 'general', label: 'General waste' }
-	];
+    let item = $derived(data.item);
 </script>
 
 <svelte:head>
-	<title>Add Item</title>
+	<title>Edit Item</title>
 </svelte:head>
 
 <main>
 
-	<a class="AddItem__back" href="/inventory">
+	<a class="EditItem__back" href={`/inventory/${item.id}`}>
 		<ArrowLeft size={18} strokeWidth={2} />
 		<span>Back</span>
 	</a>
 	
 	<header>
-		<h1>Add Item</h1>
+		<h1>Edit Item: {item.name}</h1>
 	</header>
 
 
-	<form method="POST" class="AddItem__form" use:enhance novalidate>
-		<div class="AddItem__field">
+	<form method="POST" class="EditItem__form" use:enhance novalidate>
+		<div class="EditItem__field">
 			<label for="product">Product</label>
 			<input
 				id="product"
 				name="product"
 				type="text"
 				placeholder="e.g. Milk"
-				value={form?.values?.product ?? ''}
+				value={form?.values?.product ?? item.name}
 				required
 			/>
 
@@ -59,21 +45,21 @@
 			{/if}
 		</div>
 
-		<div class="AddItem__field">
+		<div class="EditItem__field">
 			<label for="category">Food category</label>
 			<select
 				id="category"
 				name="category"
-				value={form?.values?.category ?? ''}
+				value={form?.values?.category ?? item.category}
 				required
 			>
 				<option value="" disabled>
 					Select category
 				</option>
 
-				{#each categories as category}
-					<option value={category.value}>
-						{category.label}
+				{#each Object.entries(categoryLabels) as [value, label]}
+					<option value={value}>
+						{label}
 					</option>
 				{/each}
 			</select>
@@ -86,21 +72,21 @@
 			{/if}
 		</div>
 
-		<div class="AddItem__field">
+		<div class="EditItem__field">
 			<label for="wasteGroup">Waste group</label>
 			<select
 				id="wasteGroup"
 				name="wasteGroup"
-				value={form?.values?.wasteGroup ?? ''}
+				value={form?.values?.wasteGroup ?? item.wasteType}
 				required
 			>
 				<option value="" disabled>
 					Select waste group
 				</option>
 
-				{#each wasteGroups as group}
-					<option value={group.value}>
-						{group.label}
+				{#each Object.entries(wasteLabels) as [value, label]}
+					<option value={value}>
+						{label}
 					</option>
 				{/each}
 			</select>
@@ -113,7 +99,7 @@
 			{/if}
 		</div>
 
-		<div class="AddItem__field">
+		<div class="EditItem__field">
 			<label for="quantity">Quantity</label>
 			<input
 				id="quantity"
@@ -122,7 +108,7 @@
 				min="1"
 				step="1"
 				placeholder="e.g. 1"
-				value={form?.values?.quantity ?? ''}
+				value={form?.values?.quantity ?? item.quantity}
 				required
 			/>
 
@@ -134,13 +120,13 @@
 			{/if}
 		</div>
 
-		<div class="AddItem__field">
+		<div class="EditItem__field">
 			<label for="expiryDate">Expiry date</label>
 			<input
 				id="expiryDate"
 				name="expiryDate"
 				type="date"
-				value={form?.values?.expiryDate ?? ''}
+				value={form?.values?.expiryDate ?? item.expiryDate}
 				required
 			/>
 
@@ -159,10 +145,10 @@
 			</p>
 		{/if}
 
-		<div class="AddItem__actions">
+		<div class="EditItem__actions">
 			<button type="submit" class="btn" data-variant="primary">
 				<Plus size={18} />
-				Add item
+				Edit item
 			</button>
 
 			<a href="/inventory" class="btn" data-variant="secondary">
@@ -181,14 +167,14 @@
 		padding: 1.5rem 3rem;
 	}
 
-	.AddItem__form {
+	.EditItem__form {
 		display: flex;
 		flex-direction: column;
 		gap: 1rem;
 		width: 50%;
 	}
 
-	.AddItem__back {
+	.EditItem__back {
 		display: inline-flex;
 		margin-bottom: 2rem;
 		align-items: center;
@@ -198,7 +184,7 @@
 
 	}
 
-	.AddItem__back:hover {
+	.EditItem__back:hover {
 		text-decoration: underline;
 	}
 
@@ -207,7 +193,7 @@
 	}
 
 
-	.AddItem__field {
+	.EditItem__field {
 		display: flex;
 		flex-direction: column;
 		gap: 0.4rem;
@@ -237,15 +223,10 @@
 		outline-offset: 1px;
 	}
 
-	.AddItem__actions {
+	.EditItem__actions {
 		display: flex;
 		gap: 0.75rem;
 		margin-top: 0.5rem;
-	}
-
-	.AddItem__actions :global(.btn) {
-		flex: 1;
-		margin-top: 1rem;
 	}
 
 	@media (max-width: 600px) {
@@ -253,7 +234,7 @@
 			padding: 1.5rem 1rem;
 		}
 
-		.AddItem__form {
+		.EditItem__form {
 			max-width: 100%;
 		}
 	}

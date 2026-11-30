@@ -14,7 +14,7 @@
 
     // e.g. item.category returns returns categoryIcons['dairy']
     let CategoryIcon = $derived(categoryIcons[item.category as keyof typeof categoryIcons]);
-    let categoryLabel = $derived(categoryLabels[item.category as keyof typeof categoryLabels])
+    let categoryLabel = $derived(categoryLabels[item.category as keyof typeof categoryLabels]);
 </script>
 
 <svelte:head>

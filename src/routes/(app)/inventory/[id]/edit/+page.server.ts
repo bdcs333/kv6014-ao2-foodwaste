@@ -1,10 +1,49 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { foodItemSchema } from '$lib/inventory/schema';
-import type { Actions } from './$types';
+import type { Actions, PageServerLoad } from './$types';
 
+// retrieve and populate the fields with the existing item
+export const load: PageServerLoad = async ({ params, locals }) => {
+    const { data: { user }, error: authError } =
+        await locals.supabase.auth.getUser();
+
+    if (authError || !user) {
+        redirect(303, '/login');
+    }
+
+    const { data, error: inventoryError } = await locals.supabase
+        .from('inventory_items')
+        .select('*')
+        .eq('id', params.id)
+        .eq('user_id', user.id)
+        .eq('item_status', 'active')
+        .maybeSingle();
+
+    if (inventoryError) {
+        console.error('Failed to retrieve item:', inventoryError);
+        error(500, 'Unable to retrieve item');
+    }
+
+    if (!data) {
+        error(404, 'Food item not found');
+    }
+
+    const item = {
+        id: data.id,
+        name: data.name,
+        category: data.category,
+        wasteType: data.waste_type,
+        quantity: data.quantity,
+        expiryDate: data.expiry_date
+    };
+
+    return { item };
+};
+
+// using update() instead of insert()
 export const actions: Actions = {
-    default: async ({ request, locals }) => {
+    default: async ({ request, locals, params }) => {
         const { data: { user }, error: authError } =
             await locals.supabase.auth.getUser();
 
@@ -36,26 +75,37 @@ export const actions: Actions = {
         const { product, category, wasteGroup, quantity, expiryDate } =
             result.data;
 
-        const { error } = await locals.supabase
+        const { data, error: updateError } = await locals.supabase
             .from('inventory_items')
-            .insert({
-                user_id: user.id,
+            .update({
                 name: product,
                 category,
                 waste_type: wasteGroup,
                 quantity,
                 expiry_date: expiryDate
-            });
+            })
+            .eq('id', params.id)
+            .eq('user_id', user.id)
+            .eq('item_status', 'active')
+            .select('id')
+            .maybeSingle();
 
-        if (error) {
-            console.error('Failed to add inventory item:', error);
+        if (updateError) {
+            console.error('Failed to update inventory item:', updateError);
 
             return fail(500, {
-                message: 'Unable to add item. Please try again.',
+                message: 'Unable to update item. Please try again.',
                 values
             });
         }
 
-        redirect(303, '/inventory');
+        if (!data) {
+            return fail(404, {
+                message: 'Food item not found or no longer active.',
+                values
+            });
+        }
+
+        redirect(303, `/inventory/${params.id}`);
     }
 };
