@@ -1,9 +1,10 @@
 <script lang="ts">
-    import { ArrowLeft, Recycle, Trash2, Pencil, CircleCheck } from 'lucide-svelte';
-    import { categoryIcons, statusLabels } from '$lib/inventory/constants'
-	import type { PageData } from './$types';
+    import { ArrowLeft, Recycle, Trash2, Pencil, CircleCheck, CircleAlert } from 'lucide-svelte';
+    import { categoryIcons, categoryLabels, statusLabels } from '$lib/inventory/constants';
+	import type { PageProps } from './$types';
+    import { enhance } from '$app/forms';
 
-    let { data }: {data: PageData } = $props();
+    let { data, form }: PageProps = $props();
 
     let item = $derived(data.item);
     let daysRemaining = $derived(data.daysRemaining);
@@ -14,6 +15,7 @@
 
     // e.g. item.category returns returns categoryIcons['dairy']
     let CategoryIcon = $derived(categoryIcons[item.category as keyof typeof categoryIcons]);
+    let categoryLabel = $derived(categoryLabels[item.category as keyof typeof categoryLabels]);
 </script>
 
 <svelte:head>
@@ -33,7 +35,7 @@
 
         <div class="Item__heading">
             <h1>{item.name}</h1>
-            <p>{item.category}</p>
+            <p>{categoryLabel}</p>
 
             <span class="status" data-status={item.status}>
                 {statusLabels[item.status]}
@@ -68,7 +70,7 @@
 
             <div class="Item__field">
                 <dt>Food category</dt>
-                <dd>{item.category}</dd>
+                <dd>{categoryLabel}</dd>
             </div>
         </dl>
     </section>
@@ -98,26 +100,43 @@
         </div>
     </section>
 
+    {#if form?.message}
+        <p class="error" role="alert">
+            <CircleAlert size={16} />
+            {form.message}
+        </p>
+    {/if}
+
     <div class="Item__actions">
-        <button type="button" class="btn" data-variant="primary">
-            <CircleCheck size={18} />
-            Mark as Used
-        </button>
+        <form method="POST" action="?/markUsed" use:enhance>
+            <button type="submit" class="btn" data-variant="primary">
+                <CircleCheck size={18} />
+                Mark as Used
+            </button>
+        </form>
 
-        <button type="button" class="btn" data-variant="tertiary">
-            <Trash2 size={18} />
-            Mark as Discarded
-        </button>
+        <form method="POST" action="?/markDiscarded" use:enhance>
+            <button type="submit" class="btn" data-variant="tertiary">
+                <Trash2 size={18} />
+                Mark as Discarded
+            </button>
+        </form>
 
-        <a href={`/inventory/${item.id}/edit`} class="btn" data-variant="tertiary">
+        <a
+            href={`/inventory/${item.id}/edit`}
+            class="btn"
+            data-variant="tertiary"
+        >
             <Pencil size={18} />
             Edit Item
         </a>
 
-        <button type="button" class="btn" data-variant="danger">
-            <Trash2 size={18} />
-            Delete Item
-        </button>
+        <form method="POST" action="?/deleteItem" use:enhance>
+            <button type="submit" class="btn" data-variant="danger">
+                <Trash2 size={18} />
+                Delete Item
+            </button>
+        </form>
     </div>
 </main>
 
@@ -125,7 +144,7 @@
     .Item {
         max-width: 1200px;
         margin-inline: auto;
-        padding: 2rem 1.5rem;
+        padding: 2rem 3rem;
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
@@ -171,7 +190,6 @@
         font-size: 1.125rem;
         font-weight: 600;
         margin: 0;
-        text-transform: capitalize;
     }
 
     .Item__details h2 {
@@ -201,7 +219,6 @@
 
     .Item__field dd {
         margin: 0;
-        text-transform: capitalize;
     }
 
     .Item__waste {
@@ -241,6 +258,19 @@
         align-items: center;
         justify-content: center;
         gap: 0.5rem;
+        flex: 1;
+    }
+
+    .Item__actions > form {
+        flex: 1;
+        margin: 0;
+    }
+
+    .Item__actions > form > button {
+        width: 100%;
+    }
+
+    .Item__actions > a {
         flex: 1;
     }
 
