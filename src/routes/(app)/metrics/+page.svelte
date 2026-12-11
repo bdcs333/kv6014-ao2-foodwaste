@@ -198,10 +198,6 @@
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-
-        --metrics-card: #eac9b5;
-        --metrics-panel: #e8cfc0;
-        --metrics-surface: #fff4eb;
     }
 
     .Metrics__header {
@@ -239,7 +235,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
-        background: var(--metrics-card);
+        background: var(--colour-secondary);
         padding: 1.5rem;
         border-radius: 8px;
         min-height: 120px;
@@ -255,7 +251,7 @@
     }
 
     .Metrics__panel {
-        background: var(--metrics-panel);
+        background: var(--colour-secondary);
         padding: 1.5rem;
         border-radius: 8px;
     }
@@ -288,13 +284,13 @@
         height: 24px;
         border: none;
         appearance: none;
-        background: var(--metrics-surface);
+        background: var(--colour-primary);
         border-radius: 4px;
         overflow: hidden;
     }
 
     progress::-webkit-progress-bar {
-        background: var(--metrics-surface);
+        background: var(--colour-primary);
     }
 
     progress::-webkit-progress-value {
@@ -331,7 +327,7 @@
         display: flex;
         align-items: center;
         gap: 1rem;
-        background: var(--metrics-surface);
+        background: var(--colour-primary);
         padding: 1rem;
         border-radius: 4px;
     }

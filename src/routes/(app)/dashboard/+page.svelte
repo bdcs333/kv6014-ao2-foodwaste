@@ -1,52 +1,52 @@
 <script lang="ts">
     import { Plus, ChefHat, HeartHandshake, Trash2, CircleCheck } from 'lucide-svelte';
-    import {page} from '$app/state';
+    import Chart from 'chart.js/auto';
+    import type { PageProps } from './$types';
+    import InventoryItem from '$lib/components/InventoryItem.svelte';
 
-    const registered = $derived(page.url.searchParams.get('registered') === 'true');
+    let { data }: PageProps = $props();
 
-    const user = {
-        firstName: 'Lina'
-    };
+    let today = new Date();
+    
+    let canvas = $state<HTMLCanvasElement>();
 
-    const today = new Date();
+    $effect(() => {
+        if (!canvas || data.completedItems === 0) return;
 
-    // Mock data (Supabase later)
-    const inventory = [
-        {
-            id: 1,
-            name: 'Milk',
-            expiryDate: '2026-11-15',
-            status: 'expiring'
-        },
-        {
-            id: 2,
-            name: 'Yoghurt',
-            expiryDate: '2026-11-16',
-            status: 'expiring'
-        },
-        {
-            id: 3,
-            name: 'Bread',
-            expiryDate: '2026-11-17',
-            status: 'expiring'
-        },
-        {
-            id: 4,
-            name: 'Chicken',
-            expiryDate: '2026-11-12',
-            status: 'expiring_today'
-        }
-    ];
+        const chart = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: [
+                    'Used before expiry',
+                    'Other completed items'
+                ],
+                datasets: [{
+                    data: [
+                        data.usedBeforeExpiry,
+                        data.completedItems - data.usedBeforeExpiry
+                    ],
+                    backgroundColor: [
+                        '#4f5d2f',
+                        '#fcf5ed'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
 
-    const totalItems = inventory.length;
-
-    const expiringFood = inventory.filter(
-        (item) => item.status === 'expiring'
-    );
-
-    const expiringToday = inventory.filter(
-        (item) => item.status === 'expiring_today'
-    ).length;
+        return () => chart.destroy();
+    });
 </script>
 
 <svelte:head>
@@ -56,7 +56,7 @@
 <main class="Dashboard">
     <header class="Dashboard__header">
         <div class="Dashboard__welcome">
-            <h1>Hi {user.firstName}</h1>
+            <h1>Hi {data.firstName}</h1>
 
             <time datetime={today.toISOString().slice(0, 10)}>
                 {today.toLocaleDateString('en-GB', {
@@ -79,17 +79,18 @@
         <dl class="Dashboard__stats">
             <div class="Dashboard__stat">
                 <dt>Total items</dt>
-                <dd>{totalItems}</dd>
+                <dd>{data.totalItems}</dd>
             </div>
 
             <div class="Dashboard__stat">
                 <dt>Expiring soon</dt>
-                <dd>{expiringFood.length}</dd>
+                <dd>{data.expiringFood}</dd>
+                
             </div>
 
             <div class="Dashboard__stat">
                 <dt>Expiring today</dt>
-                <dd>{expiringToday}</dd>
+                <dd>{data.expiringToday}</dd>
             </div>
         </dl>
     </section>
@@ -98,96 +99,99 @@
     <div class="Dashboard__content">
         <section class="Dashboard__expiring">
             <header class="Dashboard__section-header">
-                <h2 id="expiring-heading">Expiring soon</h2>
+                <h2>Expiring soon</h2>
                 <a href="/inventory">View all</a>
             </header>
 
-            {#if expiringFood.length > 0}
-                <ul class="Dashboard__food-list">
-                    {#each expiringFood as item (item.id)}
-                        <li class="Dashboard__food-item">
-                            <div class="Dashboard__food-info">
-                                <h3>{item.name}</h3>
-                                <p>
-                                    Expires:
-                                    <time datetime={item.expiryDate}>
-                                        {new Date(`${item.expiryDate}T12:00:00`).toLocaleDateString('en-GB')}
-                                    </time>
-                                </p>
-                            </div>
-
-                            <span class="Dashboard__status" data-status={item.status}>
-                                Expiring soon
-                            </span>
-                        </li>
-                    {/each}
-                </ul>
-            {:else}
-                <p>No items expiring soon.</p>
-            {/if}
+            <ul class="Dashboard__food-list">
+                {#each data.notExpiredItems.slice(0, 5) as item (item.id)}
+                        <InventoryItem {item} />
+                {:else}
+                    <li>No items expiring soon.</li>
+                {/each}
+            </ul>
         </section>
 
         <!-- Right column -->
         <div class="Dashboard__sidebar">
+            <!-- Metrics panel -->
+            <section class="Dashboard__metrics">
+                <header class="Dashboard__section-header">
+                    <h2>Your progress</h2>
+                    <a href="/metrics">View metrics</a>
+                </header>
+
+                {#if data.completedItems > 0}
+                    <div class="Dashboard__chart">
+                        <canvas bind:this={canvas}></canvas>
+
+                        <strong class="Dashboard__progress">
+                            {data.progress}%
+                        </strong>
+                    </div>
+
+                    <p class="Dashboard__chart-label">
+                        Used before expiry
+                    </p>
+
+                    <p class="Dashboard__metrics-description">
+                        You used {data.usedBeforeExpiry} out of
+                        {data.completedItems} completed items
+                        before expiry.
+                    </p>
+                {:else}
+                    <p class="Dashboard__empty">
+                        Complete food items to start tracking
+                        your progress.
+                    </p>
+                {/if}
+            </section>
 
             <!-- Quick actions -->
             <section class="Dashboard__quick-actions">
-                <h2 id="actions-heading">Quick actions</h2>
+                <header class="Dashboard__section-header">
+                    <h2>Quick actions</h2>
+                </header>
 
                 <nav>
                     <ul class="Dashboard__action-list">
                         <li>
                             <a href="/meals" class="Dashboard__action">
-                                <ChefHat size={24} />
+                                <ChefHat size={20} />
                                 <span>Meal ideas</span>
                             </a>
                         </li>
 
                         <li>
                             <a href="/inventory" class="Dashboard__action">
-                                <HeartHandshake size={24} />
+                                <HeartHandshake size={20} />
                                 <span>Food rescue</span>
                             </a>
                         </li>
 
                         <li>
                             <a href="/inventory" class="Dashboard__action">
-                                <Trash2 size={24} />
+                                <Trash2 size={20} />
                                 <span>Record waste</span>
                             </a>
                         </li>
                     </ul>
                 </nav>
             </section>
-
-            <!-- Meal suggestions -->
-            <section class="Dashboard__meals">
-                <h2 id="meals-heading">Meal ideas</h2>
-
-                <p>
-                    Use your expiring ingredients to discover
-                    meals you can prepare.
-                </p>
-
-                <a href="/meals" class="btn" data-variant="primary">
-                    Generate ideas
-                </a>
-            </section>
-
         </div>
     </div>
 
     <!-- Tip of the day -->
     <aside class="Dashboard__tip">
-        <h2 id="tip-heading">Tip of the day</h2>
+        <header class="Dashboard__section-header">
+            <h2>Tip of the day</h2>
+        </header>
         <p>
             Store fruits and vegetables in the appropriate
             refrigerator compartments to help maintain freshness.
         </p>
     </aside>
-
 </main>
-
 
 
 <style>
@@ -196,12 +200,15 @@
         max-width: 1200px;
         margin-inline: auto;
         padding: 1.5rem 3rem;
+        box-sizing: border-box;
     }
-    
+
+    /* Dashboard header */
     .Dashboard__header {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 1rem;
         margin-bottom: 2rem;
     }
 
@@ -209,24 +216,25 @@
         h1 {
             margin: 0 0 0.25rem;
         }
-        
+
         time {
             color: #666;
             font-size: 0.875rem;
         }
     }
-    
+
+    /* Summary counters */
     .Dashboard__summary {
         margin-bottom: 1.5rem;
     }
-    
+
     .Dashboard__stats {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
         margin: 0;
     }
-    
+
     .Dashboard__stat {
         background: var(--colour-secondary);
         border-radius: 6px;
@@ -235,50 +243,64 @@
         dt {
             font-size: 0.875rem;
         }
-        
+
         dd {
             margin: 0.5rem 0 0;
             font-size: 2rem;
             font-weight: 700;
         }
     }
-    
+
+    /* Main dashboard layout */
     .Dashboard__content {
         display: grid;
         grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
         gap: 1.5rem;
-        align-items: start;
+        align-items: stretch;
         margin-bottom: 1.5rem;
     }
-    
+
+    /* Shared section styling */
     .Dashboard__expiring,
+    .Dashboard__metrics,
     .Dashboard__quick-actions,
-    .Dashboard__meals,
     .Dashboard__tip {
         background: var(--colour-secondary);
         border-radius: 6px;
         padding: 1.25rem;
-        height: 100%;
+        min-width: 0;
+        box-sizing: border-box;
     }
-    
+
+    /* Section headers */
     .Dashboard__section-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
         margin-bottom: 1rem;
+
+        h2 {
+            margin: 0;
+            font-size: 1.125rem;
+        }
+
+        a {
+            color: var(--colour-text);
+            font-size: 0.875rem;
+            white-space: nowrap;
+        }
     }
-    
-    .Dashboard__section-header h2 {
-        margin: 0;
+
+    /* Upcoming expiries */
+    .Dashboard__expiring {
+        min-height: 400px;
     }
-    
-    .Dashboard__section-header a {
-        color: var(--colour-text);
-        font-size: 0.875rem;
-    }
-    
+
     .Dashboard__food-list {
+        --bg: var(--colour-primary);
+        --border-hover: var(--colour-green);
+
         list-style: none;
         margin: 0;
         padding: 0;
@@ -286,121 +308,126 @@
         flex-direction: column;
         gap: 0.75rem;
     }
-    
-    .Dashboard__food-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 1rem;
-        background: var(--colour-primary);
-        border-radius: 5px;
-    }
-    
-    .Dashboard__food-info {
-        h3 {
-            margin: 0 0 0.25rem;
-            font-size: 1rem;
-        }
 
-        p {
-            margin: 0;
-            font-size: 0.8rem;
-        }
+    .Dashboard__empty {
+        padding: 2rem 1rem;
+        margin: 0;
+        text-align: center;
+        font-size: 0.875rem;
+        color: #666;
     }
-    
-    .Dashboard__status {
-        padding: 0.4rem 0.6rem;
-        border-radius: 4px;
-        background: var(--colour-orange);
-        color: #252525;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-    
-    /* Sidebar */
+
+    /* Right column */
     .Dashboard__sidebar {
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
+        min-width: 0;
     }
-    
-    .Dashboard__quick-actions h2,
-    .Dashboard__meals h2,
-    .Dashboard__tip h2 {
+
+    /* Metrics */
+    .Dashboard__metrics {
+        flex: 1;
+    }
+
+    .Dashboard__chart {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        max-width: 100%;
+        margin: 1rem auto;
+    }
+
+    .Dashboard__progress {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--colour-green);
+        pointer-events: none;
+    }
+
+    .Dashboard__chart-label {
+        text-align: center;
+        font-size: 0.875rem;
+        font-weight: 600;
         margin: 0 0 1rem;
-        font-size: 1.125rem;
     }
-    
+
+    .Dashboard__metrics-description {
+        border-top: 1px solid var(--colour-border);
+        padding-top: 1rem;
+        margin: 0;
+        text-align: center;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    /* Quick actions */
     .Dashboard__action-list {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0.75rem;
-    }
-    
-    .Dashboard__action {
         display: flex;
         flex-direction: column;
+        gap: 0.75rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .Dashboard__action {
+        display: flex;
         align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        padding: 0.75rem;
+        gap: 0.75rem;
+        padding: 0.875rem 1rem;
         background: var(--colour-primary);
         border: 1px solid var(--colour-border);
         border-radius: 6px;
         color: var(--colour-text);
-        text-align: center;
         text-decoration: none;
-        font-size: 0.8rem;
+        font-size: 0.875rem;
+        transition: border-color 0.2s ease;
     }
-    
+
     .Dashboard__action:hover {
         border-color: var(--colour-green);
     }
-    
-    .Dashboard__meals p {
-        margin: 0 0 1rem;
-        font-size: 0.875rem;
-        line-height: 1.5;
+
+    .Dashboard__action:focus-visible {
+        outline: 2px solid var(--colour-green);
+        outline-offset: 3px;
     }
-    
+
+    /* Tip of the day */
     .Dashboard__tip p {
         margin: 0;
         font-size: 0.875rem;
+        line-height: 1.5;
     }
-    
+
+    /* Responsive layout */
     @media (max-width: 768px) {
         .Dashboard {
             padding: 1.5rem 1rem;
         }
-    
+
         .Dashboard__content {
             grid-template-columns: 1fr;
         }
+
+        .Dashboard__expiring {
+            min-height: auto;
+        }
     }
-    
+
     @media (max-width: 480px) {
         .Dashboard__header {
             align-items: flex-start;
             flex-direction: column;
         }
-    
+
         .Dashboard__stats {
             grid-template-columns: 1fr;
-        }
-    
-        .Dashboard__action-list {
-            grid-template-columns: 1fr;
-        }
-    
-        .Dashboard__action {
-            flex-direction: row;
-            min-height: auto;
-        }
-    
-        .Dashboard__food-item {
-            align-items: flex-start;
-            flex-direction: column;
         }
     }
 </style>
