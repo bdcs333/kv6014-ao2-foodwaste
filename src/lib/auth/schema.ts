@@ -1,3 +1,9 @@
+/**
+ * @fileoverview This file contains the Zod schemas for user authentication, including registration and login.
+ * @author Jason Gubeen Sapikit
+ */
+
+
 import { z } from 'zod';
 
 // Define the schema for user registration

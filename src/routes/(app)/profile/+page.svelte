@@ -3,17 +3,15 @@
     Author:         Ben Cordwell-Smith
     Edited by:      Jason Gubeen Sapikit
 -->
-
 <script lang="ts">
     import { X, CircleAlert } from 'lucide-svelte';
+    import type { PageProps } from './$types';
+    import { dietaryOptions } from '$lib/profile/constants';
+    import { enhance } from '$app/forms';
+
+    let { data, form }: PageProps = $props();
 
     // MOCK DATA
-    const user = {
-        firstName: 'Name',
-        lastName: 'Second',
-        email: 'first.second@email.com'
-    };
-
     const impact = {
         usedBeforeExpiry: 12,
         wasted: 3,
@@ -25,12 +23,6 @@
         lastLogin: '2026-12-07',
         lastLoginDevice: 'Edge on Windows'
     };
-
-    // Account form
-    let firstName = $state(user.firstName);
-    let lastName = $state(user.lastName);
-    let email = $state(user.email);
-
     // DUMMY
     let useSoonAlerts = $state(true);
     let emailReminders = $state(false);
@@ -44,16 +36,6 @@
 
     // DUMMY
     let anonymisedStats = $state(false);
-
-    // DUMMY
-    let dietary = $state([
-        { id: 'vegetarian', label: 'Vegetarian', checked: true },
-        { id: 'vegan', label: 'Vegan', checked: false },
-        { id: 'halal', label: 'Halal', checked: false },
-        { id: 'gluten-free', label: 'Gluten-free', checked: false },
-        { id: 'dairy-free', label: 'Dairy-free', checked: false },
-        { id: 'nut-allergy', label: 'Nut allergy', checked: true }
-    ]);
 
     // DUMMY
     let passwordDialog = $state<HTMLDialogElement>();
@@ -74,11 +56,6 @@
             month: 'long',
             year: 'numeric'
         });
-    }
-
-    function handleSaveChanges(event: SubmitEvent) {
-        event.preventDefault();
-        // Does nothing for now
     }
 
     function openPasswordDialog() {
@@ -125,16 +102,18 @@
                     <button type="button" class="Profile__link">Change photo</button>
                 </div>
 
-                <form class="Profile__form" onsubmit={handleSaveChanges}>
+                <form class="Profile__form" method="POST" action="?/updateAccount" use:enhance>
                     <div class="Profile__form-row">
                         <div class="Profile__field">
                             <label for="first-name">First name</label>
                             <input
                                 id="first-name"
+                                name="firstName"
                                 class="Profile__input"
                                 type="text"
                                 autocomplete="given-name"
-                                bind:value={firstName}
+                                value={data.user.firstName}
+                                required
                             />
                         </div>
 
@@ -142,10 +121,12 @@
                             <label for="last-name">Last name</label>
                             <input
                                 id="last-name"
+                                name="lastName"
                                 class="Profile__input"
                                 type="text"
                                 autocomplete="family-name"
-                                bind:value={lastName}
+                                value={data.user.lastName}
+                                required
                             />
                         </div>
                     </div>
@@ -157,9 +138,22 @@
                             class="Profile__input"
                             type="email"
                             autocomplete="email"
-                            bind:value={email}
+                            value={data.user.email}
+                            readonly
                         />
                     </div>
+
+                    {#if form?.accountError}
+                        <p class="error">
+                            {form.accountError}
+                        </p>
+                    {/if}
+
+                    {#if form?.accountSuccess}
+                        <p class="success" role="status">
+                            {form.accountSuccess}
+                        </p>
+                    {/if}
 
                     <div>
                         <button type="submit" class="btn" data-variant="primary">
@@ -201,16 +195,40 @@
                 </h2>
                 <p class="Profile__card-subtitle">Used to tailor recipe suggestions.</p>
 
-                <fieldset class="Profile__chips">
-                    <legend class="Profile__visually-hidden">Dietary needs and allergies</legend>
+                <form class="Profile__form" action="?/updateDietary" method="POST" use:enhance>
+                    <fieldset class="Profile__chips">
+                        <legend class="Profile__visually-hidden">Dietary needs and allergies</legend>
+                        {#each dietaryOptions as option (option.id)}
+                            <label class="Profile__chip">
+                                <input
+                                    type="checkbox"
+                                    name="dietaryNeeds"
+                                    value={option.id}
+                                    checked={data.dietaryNeeds.includes(option.id)}
+                                />
+                                {option.label}
+                            </label>
+                        {/each}
+                    </fieldset>
 
-                    {#each dietary as option (option.id)}
-                        <label class="Profile__chip">
-                            <input type="checkbox" bind:checked={option.checked} />
-                            {option.label}
-                        </label>
-                    {/each}
-                </fieldset>
+                    {#if form?.dietaryError}
+                        <p class="error">
+                            {form.dietaryError}
+                        </p>
+                    {/if}
+
+                    {#if form?.dietarySuccess}
+                        <p class="success" role="status">
+                            {form.dietarySuccess}
+                        </p>
+                    {/if}
+
+                    <div>
+                        <button type="submit" class="btn" data-variant="primary">
+                            Save preferences
+                        </button>
+                    </div>
+                </form>
             </section>
         </div>
 
@@ -266,7 +284,7 @@
                             </time>
                         </span>
                     </div>
-                    <button type="button" class="Profile__button" onclick={openPasswordDialog}>
+                    <button type="button" class="btn" data-variant="tertiary" onclick={openPasswordDialog}>
                         Change password
                     </button>
                 </div>
@@ -298,7 +316,7 @@
                         <strong>Download my data</strong>
                         <span>Get a copy of your food records</span>
                     </div>
-                    <button type="button" class="Profile__button">Download</button>
+                    <button type="button" class="btn" data-variant="tertiary">Download</button>
                 </div>
 
                 <label class="Profile__row">
@@ -320,10 +338,10 @@
         <h2 class="Profile__card-title">Account actions</h2>
 
         <div class="Profile__actions-row">
-            <button type="button" class="Profile__button">Log out</button>
+            <button type="button" class="btn" data-variant="tertiary">Log out</button>
 
             <div class="Profile__delete">
-                <button type="button" class="Profile__delete-button">Delete account</button>
+                <button type="button" class="btn" data-variant="danger">Delete account</button>
                 <span>Permanently removes your account and food data.</span>
             </div>
         </div>
@@ -392,7 +410,7 @@
                 </button>
             </div>
             {#if passwordsMismatch}
-                <p class="Profile__error">
+                <p class="error">
                     <CircleAlert size={16} />
                     Passwords don't match
                 </p>
@@ -401,7 +419,7 @@
 
         <div class="Profile__dialog-actions">
             <button type="submit" class="btn" data-variant="primary">Update password</button>
-            <button type="button" class="Profile__button" onclick={closePasswordDialog}>Cancel</button>
+            <button type="button" class="btn" data-variant="tertiary" onclick={closePasswordDialog}>Cancel</button>
         </div>
     </form>
 </dialog>
@@ -490,23 +508,6 @@
         cursor: pointer;
     }
 
-    .Profile__button {
-        padding: 0.6rem 1.25rem;
-        background: var(--colour-primary);
-        border: 1.5px solid var(--colour-green);
-        border-radius: 6px;
-        color: var(--colour-text);
-        font: inherit;
-        font-size: 0.875rem;
-        font-weight: 600;
-        white-space: nowrap;
-        cursor: pointer;
-    }
-
-    .Profile__button:hover {
-        background: var(--colour-secondary);
-    }
-
     .Profile__badge {
         padding: 0.3rem 0.75rem;
         background: var(--colour-primary);
@@ -579,7 +580,7 @@
     }
 
     .Profile__input--error {
-        border-color: #a11d1d;
+        border-color: var(--colour-red);
     }
 
     .Profile__select {
@@ -761,19 +762,6 @@
         font-size: 0.75rem;
     }
 
-    .Profile__delete-button {
-        padding: 0;
-        background: none;
-        border: none;
-        color: #a11d1d;
-        font: inherit;
-        font-size: 0.875rem;
-        font-weight: 600;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        cursor: pointer;
-    }
-
     /* Change password dialog */
     .Profile__dialog {
         width: min(400px, calc(100% - 2rem));
@@ -841,15 +829,6 @@
 
     .Profile__hint {
         margin: 0;
-        font-size: 0.75rem;
-    }
-
-    .Profile__error {
-        display: flex;
-        align-items: center;
-        gap: 0.35rem;
-        margin: 0;
-        color: #a11d1d;
         font-size: 0.75rem;
     }
 

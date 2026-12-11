@@ -1,3 +1,8 @@
+/**
+ * @fileoverview This file contains the server-side logic for the profile page,
+ * and handling form submissions for updating account information and dietary preferences.
+ * @author Jason Gubeen Sapikit
+ */
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { accountSchema } from '$lib/auth/schema';
