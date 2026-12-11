@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { registerSchema } from './auth';
+import { registerSchema } from '../profile/auth';
 
 const validData = {
     firstName: 'Test',
