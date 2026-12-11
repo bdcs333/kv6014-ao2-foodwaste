@@ -1,3 +1,9 @@
+<!--
+    Description:    Profile page for managing account, alerts and security (some features are dummy)
+    Author:         Ben Cordwell-Smith
+    Edited by:      Jason Gubeen Sapikit
+-->
+
 <script lang="ts">
     import { X, CircleAlert } from 'lucide-svelte';
 
