@@ -1,8 +1,11 @@
 <script lang="ts">
     import type { InventoryItem } from '$lib/inventory/types';
     import { ChevronRight } from 'lucide-svelte';
+    import { categoryLabels } from '$lib/inventory/constants';
 
     let { item }: { item: InventoryItem } = $props();
+
+    let categoryLabel = $derived(categoryLabels[item.category as keyof typeof categoryLabels]);
 
     const statusLabels = {
         fresh: 'Fresh',
@@ -18,7 +21,7 @@
             <h3 class="InventoryItem__name">{item.name}</h3>
 
             <p class="InventoryItem__category">
-                {item.category}
+                {categoryLabel}
             </p>
 
             <p class="InventoryItem__expiry">
@@ -44,8 +47,8 @@
 <style>
     .InventoryItem {
         list-style: none;
-        background: var(--colour-secondary);
         border-radius: 6px;
+        background-color: var(--bg, var(--colour-secondary));
     }
 
     .InventoryItem__link {
@@ -54,6 +57,7 @@
         justify-content: space-between;
         gap: 1rem;
         padding: 1rem;
+        border: 1px solid transparent;
         border-radius: inherit;
         color: var(--colour-text);
         text-decoration: none;
@@ -61,7 +65,7 @@
     }
 
     .InventoryItem__link:hover {
-        background: #dfc2b2;
+        border-color: var(--border-hover, var(--bg-hover, #dfc2b2));
     }
 
     .InventoryItem__link:focus-visible {
