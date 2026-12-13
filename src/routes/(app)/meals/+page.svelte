@@ -88,7 +88,6 @@
         </ul>
     </section>
 
-    <!-- Recipe generation -->
     <div class="Meals__actions">
         <button
             type="button"
@@ -203,10 +202,6 @@
         p {
             margin: 0;
             font-size: 0.875rem;
-        }
-
-        svg {
-            color: var(--colour-green);
         }
     }
 

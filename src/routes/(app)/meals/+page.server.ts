@@ -2,10 +2,10 @@
  * @fileoverview This file contains the server-side logic for the recipe page.
  * @author Jason Gubeen Sapikit
  */
-
 import { error, redirect } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
 import { getFoodStatus } from '$lib/inventory/utils';
+import type { PageServerLoad } from './$types';
+import type { InventoryItem } from '$lib/inventory/types';
 
 export const load: PageServerLoad = async ({ locals }) => {
     const { data: { user }, error: authError } =
@@ -15,29 +15,34 @@ export const load: PageServerLoad = async ({ locals }) => {
         redirect(303, '/login');
     }
 
-    // Retrieve active inventory items ordered by expiry date
-    const { data: items, error: inventoryError } =
-        await locals.supabase
-            .from('inventory_items')
-            .select('id, name, category, quantity, expiry_date')
-            .eq('user_id', user.id)
-            .eq('item_status', 'active')
-            .order('expiry_date', { ascending: true });
+    // Retrieve active inventory items
+    const { data, error: inventoryError } = await locals.supabase
+        .from('inventory_items')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('item_status', 'active')
+        .order('expiry_date', { ascending: true });
 
     if (inventoryError) {
-        console.error(inventoryError);
-        error(500, 'Unable to retrieve ingredients.');
+        console.error('Failed to retrieve inventory:', inventoryError);
+        error(500, 'Unable to retrieve inventory');
     }
 
-    // Map inventory records and exclude expired items
-    const ingredients = items.map((item) => ({
+    const items: InventoryItem[] = data.map((item) => ({
         id: item.id,
         name: item.name,
         category: item.category,
         quantity: item.quantity,
+        wasteType: item.waste_type,
         expiryDate: item.expiry_date,
+        itemStatus: item.item_status,
         status: getFoodStatus(item.expiry_date)
-    })).filter((item) => item.status !== 'expired');
+    }));
+
+    // Exclude expired ingredients from recipe generation
+    const ingredients = items.filter(
+        (item) => item.status !== 'expired'
+    );
 
     // Retrieve dietary preferences
     const { data: preferences, error: preferencesError } =
@@ -48,8 +53,8 @@ export const load: PageServerLoad = async ({ locals }) => {
             .maybeSingle();
 
     if (preferencesError) {
-        console.error(preferencesError);
-        error(500, 'Unable to retrieve dietary preferences.');
+        console.error('Failed to retrieve preferences:', preferencesError);
+        error(500, 'Unable to retrieve dietary preferences');
     }
 
     return {
