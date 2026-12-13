@@ -3,13 +3,6 @@
  * @author Jason Gubeen Sapikit
  */
 
-
-/**
- * @fileoverview Server-side logic for the meals page,
- * including inventory and dietary preference retrieval.
- * @author Jason Gubeen Sapikit
- */
-
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { getFoodStatus } from '$lib/inventory/utils';

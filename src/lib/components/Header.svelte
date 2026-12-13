@@ -8,7 +8,7 @@
     const navItems = [
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Inventory', href: '/inventory' },
-        { label: 'Add Item', href: '/add-item' },
+        { label: 'Meals', href: '/meals' },
         { label: 'Metrics', href: '/metrics' }
     ];
 </script>
