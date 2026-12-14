@@ -1,18 +1,12 @@
 <script lang="ts">
     import type { InventoryItem } from '$lib/inventory/types';
     import { ChevronRight } from 'lucide-svelte';
-    import { categoryLabels } from '$lib/inventory/constants';
+    import { categoryLabels, statusLabels } from '$lib/inventory/constants';
 
     let { item }: { item: InventoryItem } = $props();
 
     let categoryLabel = $derived(categoryLabels[item.category as keyof typeof categoryLabels]);
-
-    const statusLabels = {
-        fresh: 'Fresh',
-        expiring: 'Expiring soon',
-        expiring_today: 'Expiring today',
-        expired: 'Expired'
-    };
+    let statusLabel = $derived(statusLabels[item.status as keyof typeof statusLabels]);
 </script>
 
 <li class="InventoryItem">
@@ -37,7 +31,7 @@
         </div>
 
         <span class="status" data-status={item.status}>
-            {statusLabels[item.status]}
+            {statusLabel}
         </span>
         
         <ChevronRight size={18} />
