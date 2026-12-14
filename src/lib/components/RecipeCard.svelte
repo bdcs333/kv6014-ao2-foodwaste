@@ -1,47 +1,66 @@
 <script lang="ts">
-    import { Clock, UsersRound} from 'lucide-svelte';
+    import { Clock, UsersRound } from 'lucide-svelte';
     import type { Recipe } from '$lib/recipes/schema';
+    import type { InventoryItem } from '$lib/inventory/types';
 
+    let { recipe, inventory }: {
+        recipe: Recipe;
+        inventory: InventoryItem[];
+    } = $props();
 
-    let { recipe }: { recipe: Recipe } = $props();
+    let inventoryItemCount = $derived(
+        recipe.ingredients.filter(
+            ingredient => ingredient.inventoryItemId !== null
+        ).length
+    );
 
-    const inventoryItemCount = recipe.ingredients.filter((ingredient) => ingredient.inventoryItemId !== null).length;
+    let totalTime = $derived(recipe.prepTime + recipe.cookTime);
 
-    const linkedIngredients: string[] = recipe.ingredients
-            .filter((ingredient) => ingredient.inventoryItemId !== null && ingredient.status === 'expiring_today')
-            .map((ingredient) => ingredient.name);
-            </script>
+    let linkedIngredients = $derived(
+        inventory.filter(item =>
+            (item.status === 'expiring_today' || item.status === 'expiring') &&
+            recipe.ingredients.some(
+                ingredient => ingredient.inventoryItemId === item.id
+            )
+        )
+    );
+</script>
 
 <li class="RecipeCard">
     <div class="RecipeCard__details">
         <h3 class="RecipeCard__title">{recipe.title}</h3>
 
-        <dl>
+        <dl class="RecipeCard__metadata">
             <dt>
-                <div class="visually-hidden">Cook Time</div>
+                <span class="visually-hidden">Total time</span>
                 <Clock size={16} />
             </dt>
-            <dd>{recipe.cookTime} mins</dd>
+            <dd>{totalTime} mins</dd>
 
-        <dt>
-                <div class="visually-hidden">Servings</div>
+            <dt>
+                <span class="visually-hidden">Servings</span>
                 <UsersRound size={16} />
             </dt>
             <dd>{recipe.servings} servings</dd>
         </dl>
 
-        <span>{inventoryItemCount}/{recipe.ingredients.length} ingredients available</span>
+        <span>
+            {inventoryItemCount}/{recipe.ingredients.length}
+            ingredients available
+        </span>
 
-        <div>
-            <span>
-                Uses near-expiry ingredients
-            </span>
-            {#if linkedIngredients.length === 0}
-                <span class="RecipeCard__near-expiry-indicator"></span>
-            {#else}
-                <span class="RecipeCard__near-expiry-indicator RecipeCard__near-expiry-indicator--active"></span>
+        <div class="RecipeCard__expiry">
+            <span>Uses near-expiry ingredients</span>
+
+            {#if linkedIngredients.length > 0}
+                <ul>
+                    {#each linkedIngredients as ingredient (ingredient.id)}
+                        <li>{ingredient.name}</li>
+                    {/each}
+                </ul>
+            {:else}
+                <span>None</span>
             {/if}
-
         </div>
     </div>
 </li>

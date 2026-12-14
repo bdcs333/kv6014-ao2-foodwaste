@@ -3,13 +3,12 @@
     Author: Jason Gubeen Sapikit
 -->
 
-
-
 <script lang="ts">
-    import PageProps from './$types';
+    import type { PageProps } from './$types';
     import { RotateCcw } from 'lucide-svelte';
+    import RecipeCard from '$lib/components/RecipeCard.svelte';
 
-    let { data } : PageProps = $props();
+    let { data }: PageProps = $props();
 </script>
 
 <svelte:head>
@@ -20,9 +19,16 @@
     <header class="Meals__header">
         <div>
             <h1>Meal ideas</h1>
-            <p>The recommended recipes are based on your current inventory and dietary preferences.</p>
+            <p>
+                The recommended recipes are based on your
+                current inventory and dietary preferences.
+            </p>
         </div>
-        <button class="Meals__refresh" on:click={() => window.location.reload()}>
+
+        <button
+            class="Meals__refresh"
+            onclick={() => window.location.reload()}
+        >
             <RotateCcw size={16} />
             Refresh recipes
         </button>
@@ -30,33 +36,27 @@
 
     {#if data.recipes.length > 0}
         <ul class="Meals__list">
-            {#each data.recipes as recipe (recipe.id)}
-                <li class="Meals__item">
-                    <h2>{recipe.title}</h2>
-                    <p>{recipe.description}</p>
-
-                    <ul class="Meals__ingredients">
-                        {#each recipe.ingredients as ingredient (ingredient.name)}
-                            <li>{ingredient.name} - {ingredient.quantity}</li>
-                        {/each}
-                    </ul>
-
-                    <ol class="Meals__instructions">
-                        {#each recipe.instructions as instruction, index (index)}
-                            <li>{instruction}</li>
-                        {/each}
-                    </ol>
-                </li>
-                <!-- <RecipeCard {recipe} /> -->
+            {#each data.recipes as recipe}
+                <RecipeCard
+                    {recipe}
+                    inventory={data.inventory}
+                />
             {/each}
         </ul>
 
-        <span>Recipes are AI-generated. Please review before preparing.</span>
+        <p class="Meals__disclaimer">
+            Recipes are AI-generated. Please review before preparing.
+        </p>
     {:else}
         <div class="Meals__empty">
-            <p>No recipes could be generated based on your current inventory and dietary preferences.</p>
-            <p>Please ensure you have valid ingredients in your inventory and try again.</p>
+            <p>
+                No recipes could be generated based on your
+                current inventory and dietary preferences.
+            </p>
+            <p>
+                Please ensure you have valid ingredients
+                in your inventory and try again.
+            </p>
         </div>
     {/if}
 </main>
-
