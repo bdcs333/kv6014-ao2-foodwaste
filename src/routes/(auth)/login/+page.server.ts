@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { loginSchema } from '$lib/schemas/auth';
+import { loginSchema } from '$lib/auth/schema';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
