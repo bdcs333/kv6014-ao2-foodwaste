@@ -25,7 +25,7 @@ export const recipeSchema = z.object({
 });
 
 export const recipeResponseSchema = z.object({
-    recipes: z.array(recipeSchema).max(RECIPE_COUNT)
+    recipes: z.array(recipeSchema).min(1).max(RECIPE_COUNT)
 });
 
 // Export TypeScript types for the schemas

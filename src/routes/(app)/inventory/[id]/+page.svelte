@@ -52,7 +52,7 @@
             </div>
 
             <div class="Item__field">
-                <dt>Expiry Date</dt>
+                <dt>Expiry date</dt>
                 <dd>{item.expiryDate}</dd>
             </div>
 
@@ -86,15 +86,13 @@
 
 
         <div class="Item__waste-content">
-            <h2>Waste group</h2>
+            <h2>Waste Group</h2>
 
             {#if item.wasteType === 'recyclable'}
-                <p>Recyclable</p>
-                <p>Packaging</p>
+                <p>Recyclable packaging</p>
                 <p>Recycle the empty container where accepted.</p>
             {:else}
-                <p>General waste</p>
-                <p>Packaging</p>
+                <p>General waste packaging</p>
                 <p>Follow local waste disposal guidance.</p>
             {/if}
         </div>

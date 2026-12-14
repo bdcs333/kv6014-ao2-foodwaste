@@ -88,16 +88,16 @@
         </ul>
     </section>
 
-    <div class="Meals__actions">
+    <form method="POST" action="/meals/recipe" class="Meals__actions">
         <button
-            type="button"
+            type="submit"
             class="btn"
             data-variant="primary"
             disabled={data.ingredients.length === 0}
         >
             Generate recipes
         </button>
-    </div>
+    </form>
 </main>
 
 <style>
