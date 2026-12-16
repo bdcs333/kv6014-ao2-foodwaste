@@ -174,6 +174,16 @@ export const actions: Actions = {
         } catch (error) {
             console.error('Recipe generation failed:', error);
 
+            if (
+                error instanceof Error &&
+                'status' in error &&
+                error.status === 503
+            ) {
+                return fail(503, {
+                    message: 'Recipe generation is temporarily unavailable. Please try again shortly.'
+                });
+            }
+            
             return fail(500, {
                 message: 'Unable to generate recipes. Please try again.'
             });
