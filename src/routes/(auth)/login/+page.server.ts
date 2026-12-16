@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for the login page, including form validation and user authentication.
+ * @author Jason Gubeen Sapikit
+ */
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { loginSchema } from '$lib/auth/schema';

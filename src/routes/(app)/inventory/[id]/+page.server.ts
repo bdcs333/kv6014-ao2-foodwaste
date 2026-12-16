@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for managing individual inventory items, including retrieval, status updates, and deletion.
+ * @author Jason Gubeen Sapikit
+ */
 import { error, fail, redirect } from "@sveltejs/kit";
 import { getFoodStatus, getDaysRemaining } from "$lib/inventory/utils";
 import type { InventoryItem, ItemStatus } from "$lib/inventory/types";

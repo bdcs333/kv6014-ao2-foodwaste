@@ -2,7 +2,6 @@
     Description: A card component that displays a recipe's details, including title, total time, servings, ingredient availability, and near-expiry ingredients. It also includes a button to view the full recipe.
     Author: Jason Gubeen Sapikit
 -->
-
 <script lang="ts">
     import {
         Clock,

@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for editing an existing inventory item, including form validation and database updates.
+ * @author Jason Gubeen Sapikit
+ */
 import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { foodItemSchema } from '$lib/inventory/schema';

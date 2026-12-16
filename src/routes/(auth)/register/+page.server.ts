@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for the registration page, including form validation and user account creation.
+ * @author Jason Gubeen Sapikit
+ */
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { registerSchema } from '$lib/auth/schema';

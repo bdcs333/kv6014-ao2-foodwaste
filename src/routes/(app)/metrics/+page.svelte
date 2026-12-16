@@ -1,3 +1,7 @@
+<!--
+    Description: Metrics page for displaying statistical data about the user's food inventory, including total items, usage before expiry, waste statistics, and weekly waste trends.
+    Author: Jason Gubeen Sapikit
+-->
 <script lang="ts">
     import { ArrowLeft, Package, CircleCheck, Trash2, ClipboardList } from 'lucide-svelte';
     import Chart from 'chart.js/auto';

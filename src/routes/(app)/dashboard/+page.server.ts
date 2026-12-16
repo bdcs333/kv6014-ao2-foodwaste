@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for the dashboard page, including user authentication and inventory data retrieval.
+ * @author Jason Gubeen Sapikit
+ */
 import type { InventoryItem } from '$lib/inventory/types';
 import { getFoodStatus } from '$lib/inventory/utils';
 import type { PageServerLoad } from './$types';

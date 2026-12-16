@@ -1,3 +1,7 @@
+<!--
+    Description: Header component for the application, including navigation and user profile.
+    Author: Jason Gubeen Sapikit
+-->
 <script lang="ts">
     import { page } from '$app/state';
     import { UserRound } from 'lucide-svelte';
