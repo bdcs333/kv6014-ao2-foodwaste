@@ -1,42 +1,80 @@
-# sv
+# KV6014 Food Waste Management Web App
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Food waste management web application developed by Group AO2 as part of the module KV6014 Computing Group Project. This application is designed to help students reduce food waste, track food habits and discover recipes with AI!
 
-## Creating a project
+## Live Application
 
-If you're seeing this, you've probably already done this step. Congrats!
+[Access the application](https://kv6014-ao2-foodwaste.onrender.com/)
+
+## Tech Stack
+
+| Technology | Purpose |
+|------------|---------|
+| SvelteKit | Frontend and server-side application framework |
+| TypeScript | Static type checking |
+| CSS | Responsive styling |
+| Supabase | Authentication and database management |
+| PostgreSQL | Relational data storage |
+| Google Gemini API | AI recipe generation |
+| Zod | Input and AI response validation |
+| Chart.js | Data visualisation |
+| Lucide Svelte | Interface icons |
+| Git and GitHub | Version control and collaboration |
+| Render | Application deployment |
+
+
+## Prerequisites
+
+Before setting up your project locally, ensure that you have:
+
+- **Node.js** 22.17.1 or a compatible version
+- **npm**
+- A **Supabase** project with your project URL and API keys ready
+- A **Google Gemini API key**
+
+## Installation
+
+### 1. Clone the repository
 
 ```sh
-# create a new project
-npx sv create my-app
+git clone https://github.com/bdcs333/kv6014-ao2-foodwaste.git
 ```
 
-To recreate this project with the same configuration:
+### 2. Navigate to the project directory
 
 ```sh
-# recreate this project
-npx sv@0.15.4 create --template minimal --types ts --add prettier eslint --install npm .
+cd kv6014-ao2-foodwaste
 ```
 
-## Developing
+### 3. Install dependencies
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+```sh
+npm i
+```
+
+### 4. Create .env file
+
+Create the environment variables '.env' file in the project root using '.env.example' as a template. Configure the '.env' file before building the application.
+
+
+### 5. Start the developement server
 
 ```sh
 npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
 ```
 
-## Building
+## Production Build
 
-To create a production version of your app:
+Build the application using the SvelteKit Node adapter.
 
 ```sh
 npm run build
 ```
 
-You can preview the production build with `npm run preview`.
+Run the production server locally.
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+```sh
+node --env-file=.env build/index.js
+```
+
+Open http://localhost:3000 in your browser.
