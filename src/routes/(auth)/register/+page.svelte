@@ -1,3 +1,7 @@
+<!--
+    Description: Front end page for user registration, including form handling and validation feedback.
+    Author: Jason Gubeen Sapikit
+-->
 <script lang="ts">
     import { enhance } from '$app/forms';
     import { CircleAlert } from 'lucide-svelte';

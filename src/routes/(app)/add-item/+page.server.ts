@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for adding a new inventory item, including form validation and database insertion.
+ * @author Jason Gubeen Sapikit
+ */
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { foodItemSchema } from '$lib/inventory/schema';

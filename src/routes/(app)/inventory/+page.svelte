@@ -1,3 +1,7 @@
+<!--
+    Description: Inventory page for displaying and managing the user's food inventory, including search and filter functionality.
+    Author: Jason Gubeen Sapikit
+-->
 <script lang="ts">
     import InventoryItem from '$lib/components/InventoryItem.svelte';
     import type { InventoryItem as FoodItem, FoodStatus } from '$lib/inventory/types';

@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for the metrics page, including user authentication and inventory data retrieval for statistical analysis.
+ * @author Jason Gubeen Sapikit
+ */
 import { error, redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 

@@ -1,3 +1,7 @@
+<!--
+    Description: Dashboard page for displaying user-specific inventory statistics, upcoming expiries, and quick actions.
+    Author: Jason Gubeen Sapikit
+-->
 <script lang="ts">
     import { Plus, ChefHat, HeartHandshake, Trash2, CircleCheck } from 'lucide-svelte';
     import Chart from 'chart.js/auto';

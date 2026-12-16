@@ -1,3 +1,8 @@
+<!--
+    Description: Page for displaying details of a specific inventory item, including its status, expiry date, and waste group information.
+    Provides actions to mark the item as used, discarded, edit, or delete the item.
+    Author: Jason Gubeen Sapikit
+-->
 <script lang="ts">
     import { ArrowLeft, Recycle, Trash2, Pencil, CircleCheck, CircleAlert } from 'lucide-svelte';
     import { categoryIcons, categoryLabels, statusLabels } from '$lib/inventory/constants';

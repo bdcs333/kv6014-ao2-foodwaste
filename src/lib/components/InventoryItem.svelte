@@ -1,3 +1,7 @@
+<!--
+    Description: Inventory item component for displaying individual inventory items.
+    Author: Jason Gubeen Sapikit
+-->
 <script lang="ts">
     import type { InventoryItem } from '$lib/inventory/types';
     import { ChevronRight } from 'lucide-svelte';

@@ -1,3 +1,8 @@
+<!--
+    Description: Front end page for adding a new inventory item, including form handling and validation feedback.
+    Author: Ben Cordwell-Smith
+	Edited by: Jason Gubeen Sapikit
+-->
 <script lang="ts">
 	import { ArrowLeft, Plus, CircleAlert } from 'lucide-svelte';
 	import { enhance } from '$app/forms';

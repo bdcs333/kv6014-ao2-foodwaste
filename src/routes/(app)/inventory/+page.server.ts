@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Server-side logic for the inventory page, including user authentication and inventory data retrieval.
+ * @author Jason Gubeen Sapikit
+ */
 import { error, redirect } from '@sveltejs/kit';
 import { getFoodStatus } from '$lib/inventory/utils';
 import type { PageServerLoad } from './$types';
