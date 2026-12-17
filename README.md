@@ -6,6 +6,10 @@ Food waste management web application developed by Group AO2 as part of the modu
 
 [Access the application](https://kv6014-ao2-foodwaste.onrender.com/)
 
+User test login credentials:
+**Email**:    example@xmail.com
+**Password**: 1234567890
+
 ## Tech Stack
 
 | Technology | Purpose |
